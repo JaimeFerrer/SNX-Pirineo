@@ -101,9 +101,11 @@ body.touch #mute{bottom:auto;top:234px}
   <div id="nav" aria-live="polite"><svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><path id="nava" d="M20 3 L34 35 L20 27 L6 35Z" fill="#f6c400" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/></svg><span id="navt"></span></div>
   <button id="mapb">Mapa · cambiar punto</button>
   <button id="mute" aria-label="Activar o silenciar sonido">Sonido: sí</button>
+  <button id="pzb" aria-label="Pausa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="#fff"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#fff"/></svg></button>
+  <div id="joy" aria-hidden="true"><div class="base"><div class="knob"></div></div></div>
   <div id="tc">
-    <div class="g"><button data-k="l" aria-label="Izquierda">◀</button><button data-k="r" aria-label="Derecha">▶</button></div>
-    <div class="g"><button data-k="d" aria-label="Frenar o mortal atrás">▼</button><button data-k="u" aria-label="Agacharse o mortal adelante">▲</button><button data-k="b" class="j" style="background:rgba(213,43,30,.85);color:#fff">Turbo</button><button data-k="j" class="j">Saltar</button></div>
+    <div class="g ga"><button data-k="l" aria-label="Izquierda">◀</button><button data-k="r" aria-label="Derecha">▶</button></div>
+    <div class="g gr"><span class="gud"><button data-k="d" aria-label="Frenar o mortal atrás">▼</button><button data-k="u" aria-label="Agacharse o mortal adelante">▲</button></span><button data-k="b" class="j" style="background:rgba(213,43,30,.85);color:#fff">Turbo</button><button data-k="j" class="j">Saltar</button></div>
   </div>
 </div>
 
@@ -150,6 +152,18 @@ body.touch #mute{bottom:auto;top:234px}
 .bt .alt{background:rgba(255,255,255,.12);color:#fff}
 @media(max-width:600px){.card{padding:18px}.ov{padding:10px}.zb b{font-size:19px}}
 #inst{margin-top:12px}#inst .sb{width:100%}
+/* pausa */
+#mute{display:none!important}
+#pzb{position:absolute;top:234px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--glass);pointer-events:auto;display:grid;place-items:center}
+#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}#pzinv{margin-top:8px}
+.card.cols{display:flex;gap:22px;flex-wrap:wrap}.card.cols .mcol{flex:1 1 240px}
+/* joystick */
+#joy{position:absolute;left:0;bottom:0;width:44%;height:58%;pointer-events:auto;touch-action:none;display:none}
+body.touch.ctl-joy #joy{display:block}
+#joy .base{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:radial-gradient(rgba(11,21,38,.25),rgba(11,21,38,.5));border:2px solid rgba(255,255,255,.5)}
+#joy .knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#tc .gud{display:flex;gap:10px}#tc .gr{margin-left:auto}
+body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga{display:none}
 /* aviso para girar el móvil */
 #rot{position:fixed;inset:0;z-index:50;display:none;place-items:center;align-content:center;gap:18px;background:linear-gradient(#1d4f9c,#0b1526);text-align:center;padding:24px;font:700 24px/1.2 "Barlow Condensed",Barlow,sans-serif}
 #rot svg{width:110px;height:110px;animation:rotp 2.2s ease-in-out infinite}
@@ -159,8 +173,8 @@ body.touch #mute{bottom:auto;top:234px}
 /* móvil en horizontal: todo más compacto y respetando la muesca */
 @media (max-height:520px) and (orientation:landscape){
   .ov{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
-  #menu .card{max-width:none;display:flex;gap:18px;padding:12px 16px 14px;align-items:flex-start}
-  #menu .mcol{flex:1 1 0}
+  #menu .card,.card.cols{max-width:none;display:flex;flex-wrap:nowrap;gap:18px;padding:12px 16px 14px;align-items:flex-start}
+  #menu .mcol,.card.cols .mcol{flex:1 1 0}
   .card h1.logo{margin:0 0 8px}.logo .snx{font-size:52px;-webkit-text-stroke:2px #0b1526}.logo .pir{font-size:15px;margin-top:4px}
   .card h2{margin:10px 0 6px}.zb{padding:7px 10px}.zb b{font-size:18px}.sb{padding:8px 12px;min-height:40px}.tabs button{min-height:40px;padding:6px}
   .go{margin-top:12px;padding:10px;font-size:22px;min-height:48px}.keys2{font-size:12px;margin-top:8px}.note{font-size:11px}
@@ -172,6 +186,9 @@ body.touch #mute{bottom:auto;top:234px}
   #rank{left:auto;bottom:auto;top:6px;right:calc(max(8px,env(safe-area-inset-right)) + 104px)}#rank b{font-size:64px}#rank span{font-size:22px}
   body.touch #rank{bottom:auto}
   body.touch #mute{top:158px;bottom:auto;right:max(8px,env(safe-area-inset-right));padding:5px 12px;min-height:34px;font-size:13px}
+  #pzb{top:158px;right:max(8px,env(safe-area-inset-right));width:44px;height:44px}
+  #joy .base{width:116px;height:116px;margin:-58px 0 0 -58px}#joy .knob{width:54px;height:54px;margin:-27px 0 0 -27px}
+  #pz .card{margin:0 auto}#pz .go{margin-top:8px}
   #mapb{top:8px;padding:6px 14px;min-height:36px;font-size:14px}
   #tc{bottom:max(10px,env(safe-area-inset-bottom));padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}#tc button{width:58px;height:58px}
   #msg{bottom:80px;font-size:13px}#pop{top:20%}#pop .t{font-size:30px}#pop .p{font-size:20px}
@@ -198,6 +215,22 @@ body.touch #mute{bottom:auto;top:234px}
     <p class="keys2" id="mk"></p>
     <p class="note" id="nt"></p>
     <div id="inst" hidden><button id="instb" class="sb">Instalar en el móvil</button><p class="note" id="insti"></p></div>
+    </div>
+  </div>
+</div>
+<div id="pz" class="ov res" role="dialog" aria-modal="true" aria-labelledby="pzt">
+  <div class="card cols">
+    <div class="mcol">
+      <h1 class="cond" id="pzt" style="font-size:clamp(40px,7vw,60px);margin:0">Pausa</h1>
+      <p class="sub" id="pzs"></p>
+      <button class="go" id="pzr">Reanudar</button>
+      <button class="go alt" id="pzm">Volver al menú</button>
+    </div>
+    <div class="mcol">
+      <h2>Sonido</h2><div class="ss" id="pzsnd"><button class="sb" data-snd="1">Activado</button><button class="sb" data-snd="0">Desactivado</button></div>
+      <div id="pzc"><h2>Controles</h2><div class="ss" id="pzctl"><button class="sb" data-c="joy">Joystick</button><button class="sb" data-c="arr">Flechas</button><button class="sb" data-c="tilt">Inclinación</button></div>
+        <p class="note" id="pzn"></p><button class="sb" id="pzinv" hidden>Invertir inclinación</button></div>
+      <p class="keys2" id="pzk"></p>
     </div>
   </div>
 </div>
@@ -971,7 +1004,7 @@ function mkSkier(col,name){
   const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(11,21,38,.75)';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='800 44px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(name,128,34);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));sp.scale.set(2.4,.6,1);sp.position.y=2.5;g.add(sp);return g}
 /* ---------- estado ---------- */
-const key={l:0,r:0,u:0,d:0,j:0,jh:0,jr:0,b:0};
+const key={l:0,r:0,u:0,d:0,j:0,jh:0,jr:0,b:0,ax:0};
 let BOOST=0,COMBO=0,LASTT=-9,state='loading',P={x:0,z:0,y:0,vx:0,vz:0,yaw:0},T=0,score=0,cdT=0,stuckT=0,camA=0,popT=0,msgT=0,DIST=0,VMAX=0,DROP=0;
 function startPoint(){
   if(COURSE.path){const a=COURSE.path[1]||COURSE.path[0],b=at(COURSE.path,25);return{x:b.x,z:b.z,yaw:Math.atan2(b.dx,b.dz)}}
@@ -1038,7 +1071,7 @@ function upHeli(dt){const h=HELI;if(!h)return;h.t+=dt;const k=Math.min(1,h.t/HD[
     if(h.ph===3){P.x=h.st.x;P.z=h.st.z;patch(P.x,P.z);cam.position.set(h.st.x-h.ux*200,H(h.st.x,h.st.z)+120,h.st.z-h.uz*200);setTimeout(()=>$('#fade').style.opacity=0,150);msg('Llegando al punto elegido',2.5)}
     else if(h.ph===5){HELI=null;startRun();HELI=h;heliM.visible=true;heliSound(true);PL.root.visible=true}
     else if(h.ph===6){HELI=null;heliM.visible=false;heliSound(false)}}}
-function startRun(){initAudio();goLandscape();$('#spd').style.opacity=0;$('#menu').classList.remove('on');$('#res').classList.remove('on');$('#hud').style.display='block';
+function startRun(){initAudio();goLandscape();if(TOUCH&&CTL==='tilt')tiltOn();$('#pz').classList.remove('on');tilt0=null;jEnd();$('#spd').style.opacity=0;$('#menu').classList.remove('on');$('#res').classList.remove('on');$('#hud').style.display='block';
   reset();state='count';cdT=3.2;$('#hz').textContent=COURSE.name+' · '+SPORTS.find(s=>s.id===sport).n;
   $('#hgl').textContent=COURSE.kind==='free'||gtype==='libre'&&sport!=='para'?'Recorrido':sport==='para'?'Aros':gtype==='carrera'?'Posición':'Banderillas';$('#nav').style.display=COURSE.path?'flex':'none';$('#mapb').style.display=COURSE.kind==='free'?'block':'none';
   $('#keys').textContent=(sport==='para'?'A/D o ←/→ virar · W acelerar · S frenar · busca las columnas de térmica':'A/D girar · W agacharse · S frenar · mantén Espacio para cargar el salto y suelta · Shift o B turbo (se llena con trucos) · cae sobre los railes para grind · en el aire: A/D giros, W/S mortales, Espacio grab')+' · R reiniciar'+(COURSE.kind==='free'?' · M mapa':'')+' · Esc menú';
@@ -1088,7 +1121,7 @@ function track(){const p=COURSE.path;if(!p)return;let bi=P.ci,bd=1e9;const lo=Ma
   if(GR){const q=gq(P.x,P.z);if(q){P.out=q.d-GR.hw;P.tx=q.cx;P.tz=q.cz}else{P.out=P.off-GR.hw;P.tx=A.x;P.tz=A.z}}else P.out=-1}
 function upSki(dt){
   if(P.grind){upGrind(dt);return}
-  const steer=P.crash>0?0:(key.l?1:0)-(key.r?1:0),U=key.u&&P.crash<=0,D=key.d&&P.crash<=0;if(P.crash>0)P.crash-=dt;
+  const sa=Math.max(-1,Math.min(1,(key.l?1:0)-(key.r?1:0)+key.ax)),steer=P.crash>0?0:P.ground?sa:Math.abs(sa)>.45?Math.sign(sa):0,U=key.u&&P.crash<=0,D=key.d&&P.crash<=0;if(P.crash>0)P.crash-=dt;
   const e=.6,gx=(HK(P.x+e,P.z)-HK(P.x-e,P.z))/(2*e),gz=(HK(P.x,P.z+e)-HK(P.x,P.z-e))/(2*e);let s;
   if(P.ground){
     const k=G/(1+gx*gx+gz*gz);P.vx-=gx*k*dt;P.vz-=gz*k*dt;s=Math.hypot(P.vx,P.vz);
@@ -1134,7 +1167,7 @@ function upSki(dt){
   if(COURSE.path&&!P.done&&COURSE.F){const F=COURSE.F,a=(ox-F.x)*F.dx+(oz-F.z)*F.dz,b=(P.x-F.x)*F.dx+(P.z-F.z)*F.dz,lat=Math.abs((P.x-F.x)*F.dz-(P.z-F.z)*F.dx);if(a<0&&b>=0&&lat<COURSE.tw/2+30||COURSE.path[P.ci].s>COURSE.fin+25)finish()}
 }
 function upPara(dt){
-  const steer=(key.l?1:0)-(key.r?1:0);P.yaw+=steer*.75*dt;
+  const steer=Math.max(-1,Math.min(1,(key.l?1:0)-(key.r?1:0)+key.ax));P.yaw+=steer*.75*dt;
   const ts=key.u?25:key.d?12:18,tk=key.u?4.3:key.d?1.25:1.9;P.sp+=(ts-P.sp)*(1-Math.exp(-1.2*dt));P.sink+=(tk-P.sink)*(1-Math.exp(-1.2*dt));
   let lift=0;for(const t of THERM){const d=Math.hypot(P.x-t.x,P.z-t.z);if(d<t.r&&P.y<t.top)lift=Math.max(lift,t.lift*(1-d/t.r*.5))}
   if(lift>0&&msgT<=0)msg('Térmica: ¡ganando altura!',1);
@@ -1263,7 +1296,7 @@ $('#gt').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;pick(()=>
 $('#ex').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;pick(()=>{EX=+b.dataset.x})};
 $('#ss').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;pick(()=>{sport=b.dataset.s})};
 $('#go').onclick=startRun;$('#again').onclick=startRun;
-function showMenu(){state='menu';$('#rank').style.display='none';$('#spd').style.opacity=0;closeBig();$('#res').classList.remove('on');$('#hud').style.display='none';$('#menu').classList.add('on');reset();renderMenu()}
+function showMenu(){state='menu';$('#pz').classList.remove('on');$('#rank').style.display='none';$('#spd').style.opacity=0;closeBig();$('#res').classList.remove('on');$('#hud').style.display='none';$('#menu').classList.add('on');reset();renderMenu()}
 $('#tomenu').onclick=showMenu;
 
 /* ---------- controles ---------- */
@@ -1273,9 +1306,11 @@ addEventListener('keydown',e=>{if(KM[e.code]){key[KM[e.code]]=1;if(state!=='menu
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyB')key.b=1;
   if(e.code==='KeyR'&&(state==='play'||state==='result'||state==='fin'))startRun();
   if(e.code==='KeyM'&&state==='play'&&COURSE.kind==='free')$('#mapb').click();
-  if(e.code==='Escape'){if($('#big').classList.contains('on')){closeBig();if(state==='pause')state='play'}else if(state!=='menu')showMenu()}});
+  if(e.code==='KeyP'){state==='paused'?resumeGame():pauseGame()}
+  if(e.code==='Escape'){if($('#big').classList.contains('on')){closeBig();if(state==='pause')state='play'}else if(state==='paused')resumeGame();else if(PAUSABLE.includes(state))pauseGame();else if(state!=='menu')showMenu()}});
 addEventListener('keyup',e=>{if(KM[e.code])key[KM[e.code]]=0;if(e.code==='Space'){key.jh=0;key.jr=1}if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyB')key.b=0});
 addEventListener('blur',()=>{for(const k in key)key[k]=0});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 if('ontouchstart' in window||navigator.maxTouchPoints>0)document.body.classList.add('touch');
 /* ---------- app instalable y en horizontal ---------- */
 const TOUCH=document.body.classList.contains('touch'),STANDALONE=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1288,6 +1323,44 @@ $('#instb').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 // iPhone y iPad no tienen botón de instalar: se explica cómo hacerlo desde Safari
 if(!STANDALONE&&/iPhone|iPad|iPod/.test(navigator.userAgent)||(!STANDALONE&&navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){$('#inst').hidden=false;$('#instb').hidden=true;$('#insti').textContent='Para instalarlo: en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».'}
+/* ---------- pausa ---------- */
+const PAUSABLE=['play','count','heli'];let PZprev=null;
+function pauseGame(){if(!PAUSABLE.includes(state))return;PZprev=state;state='paused';for(const k in key)key[k]=0;jEnd();renderPause();$('#pz').classList.add('on');try{AC&&AC.state==='running'&&AC.suspend()}catch(_){}}
+function resumeGame(){if(state!=='paused')return;if(CTL==='tilt')tiltOn();tilt0=null;$('#pz').classList.remove('on');for(const k in key)key[k]=0;state=PZprev||'play';clock.getDelta();try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}}
+function renderPause(){$('#pzs').textContent=COURSE?(COURSE.kind==='free'?COURSE.name:COURSE.name+' → '+COURSE.dest)+' · '+fmt(T+PEN):'';
+  document.querySelectorAll('#pzsnd [data-snd]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.snd==='1')!==muted)));
+  $('#pzc').hidden=!TOUCH;document.querySelectorAll('#pzctl [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===CTL)));
+  $('#pzn').textContent=CTL==='joy'?'Joystick a la izquierda: gira de lado a lado, empuja arriba para agacharte y abajo para frenar.':CTL==='arr'?'Flechas para girar a la izquierda; agacharse, frenar, turbo y salto a la derecha.':(tiltMsg||'Inclina el móvil como un volante para girar. La posición en la que lo tengas al reanudar es el centro.');
+  $('#pzinv').hidden=CTL!=='tilt';$('#pzinv').setAttribute('aria-pressed',String(tiltInv));
+  $('#pzk').textContent=TOUCH?'':'Teclado: A/D girar, W agacharse, S frenar, Espacio saltar, Shift turbo. P o Esc: pausa.'}
+$('#pzb').onclick=pauseGame;$('#pzr').onclick=resumeGame;
+$('#pzm').onclick=()=>{$('#pz').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}showMenu()};
+$('#pzsnd').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;muted=b.dataset.snd==='0';$('#mute').textContent='Sonido: '+(muted?'no':'sí');renderPause()};
+$('#pzctl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCtl(b.dataset.c)};
+$('#pzinv').onclick=()=>{tiltInv=!tiltInv;try{localStorage.setItem('pirineo-tinv',tiltInv?'1':'0')}catch(_){}renderPause()};
+/* ---------- esquemas de control táctil: joystick (por defecto), flechas o inclinación ---------- */
+let CTL='joy',tiltInv=false,tiltMsg='',tiltL=false,tilt0=null;try{CTL=localStorage.getItem('pirineo-ctl')||'joy';tiltInv=localStorage.getItem('pirineo-tinv')==='1'}catch(_){}
+if(!['joy','arr','tilt'].includes(CTL))CTL='joy';
+function setCtl(c){CTL=c;try{localStorage.setItem('pirineo-ctl',c)}catch(_){}document.body.classList.remove('ctl-joy','ctl-arr','ctl-tilt');document.body.classList.add('ctl-'+c);key.ax=0;key.l=key.r=key.u=key.d=0;tilt0=null;if(c==='tilt')tiltOn();if(c==='joy')jHome();renderPause()}
+function tiltOn(){tiltMsg='';const D=window.DeviceMotionEvent;
+  if(!D){tiltMsg='Este dispositivo no tiene sensor de inclinación: usa el joystick o las flechas.';return}
+  if(typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted'){tiltMsg='Sin permiso para el sensor de movimiento: actívalo en los ajustes de Safari o usa otro control.';renderPause()}}).catch(()=>{});
+  if(!tiltL){tiltL=true;addEventListener('devicemotion',onTilt)}}
+function onTilt(e){if(CTL!=='tilt')return;const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;
+  const ang=screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:(window.orientation||0);
+  // componente lateral de la gravedad en la pantalla, como un volante (+ = izquierda)
+  let sx=ang===90?-g.y:(ang===270||ang===-90)?g.y:g.x;if(IOS)sx=-sx;if(tiltInv)sx=-sx;
+  if(state!=='play'&&state!=='count'&&state!=='heli'){tilt0=null;return}if(tilt0===null)tilt0=sx;
+  let v=(sx-tilt0)/4.2;v=Math.abs(v)<.07?0:v-Math.sign(v)*.07;key.ax+=(Math.max(-1,Math.min(1,-v))-key.ax)*.45}
+// joystick flotante: aparece donde pones el dedo en la mitad izquierda
+const JZ=$('#joy'),JB=JZ.querySelector('.base'),JK=JZ.querySelector('.knob');let jid=null,jx=0,jy=0;
+function jHome(){const r=JZ.getBoundingClientRect();jx=Math.min(118,Math.max(70,r.width*.32));jy=Math.max(70,r.height-Math.min(96,r.height*.42));JB.style.left=jx+'px';JB.style.top=jy+'px';JK.style.transform=''}
+function jMove(e){if(e.pointerId!==jid)return;const r=JZ.getBoundingClientRect(),R=JB.offsetWidth/2||60;let dx=e.clientX-r.left-jx,dy=e.clientY-r.top-jy;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}
+  JK.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/R,ny=dy/R,ax=Math.abs(nx)<.12?0:(nx-Math.sign(nx)*.12)/.88;key.ax=-ax;key.u=ny<-.5?1:0;key.d=ny>.55?1:0}
+function jEnd(e){if(e&&e.pointerId!==jid)return;jid=null;key.ax=0;if(CTL==='joy')key.u=key.d=0;jHome()}
+JZ.addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();jid=e.pointerId;try{JZ.setPointerCapture(jid)}catch(_){}const r=JZ.getBoundingClientRect();jx=e.clientX-r.left;jy=e.clientY-r.top;JB.style.left=jx+'px';JB.style.top=jy+'px';jMove(e)});
+JZ.addEventListener('pointermove',jMove);JZ.addEventListener('pointerup',jEnd);JZ.addEventListener('pointercancel',jEnd);addEventListener('resize',()=>{if(jid===null)jHome()});
+setCtl(CTL);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.querySelectorAll('#tc button').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='j'){key.j=1;key.jh=1}else key[k]=1;b.setPointerCapture(e.pointerId)});
@@ -1304,10 +1377,11 @@ function loop(){
   else if(state==='fin'){if(sport!=='para'){key.d=1;key.u=key.l=key.r=key.b=0;upSki(dt)}RIV.forEach(r=>upRiv(r,dt));updCam(dt,false)}
   else if(state==='heli'){upHeli(dt)}
   else if(state==='result'||state==='pause'){updCam(dt,false)}
+  else if(state==='paused'){}
   else{const a=tt*.05,r=70;cam.position.set(P.x+Math.sin(a)*r,P.y+26,P.z+Math.cos(a)*r);cam.position.y=Math.max(cam.position.y,H(cam.position.x,cam.position.z)+10);cam.lookAt(P.x,P.y+4,P.z);if(cam.fov!==62){cam.fov=62;cam.updateProjectionMatrix()}}
   if(state==='count'||state==='menu'){PL.root.position.set(P.x,P.y,P.z);PL.yawG.rotation.y=P.yaw}
   if(Math.abs(P.x-PC.x)>150||Math.abs(P.z-PC.z)>150)patch(P.x,P.z);
-  if(HELI&&HELI.ph===5&&state!=='heli')upHeli(dt);
+  if(HELI&&HELI.ph===5&&state!=='heli'&&state!=='paused')upHeli(dt);
   upLifts(dt);for(const t of THERM)t.rs.forEach((r,i)=>{r.position.set(t.x,t.y+((tt*30+i*150)%600),t.z)});
   sunL.position.set(P.x+sunDir.x*250,P.y+sunDir.y*250,P.z+sunDir.z*250);sunL.target.position.set(P.x,P.y,P.z);
   sky.position.copy(cam.position);CLOUDS.position.set(cam.position.x,0,cam.position.z);fx(dt);
