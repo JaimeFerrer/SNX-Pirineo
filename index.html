@@ -142,7 +142,6 @@ body.touch #mute{bottom:auto;top:234px}
 <div id="menu" class="ov">
   <div class="card">
     <h1 class="logo" aria-label="SNX Pirineo"><span class="snx" data-t="SNX">SNX</span><span class="pir">PIRINEO</span></h1>
-    <p class="sub">Relieve real del Pirineo aragonés. Carreras, contrarreloj y bajadas libres por rutas de cumbre, pistas y freeride.</p>
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" data-m="ruta">Rutas clásicas</button>
       <button role="tab" data-m="pista">Pistas</button>
@@ -152,6 +151,7 @@ body.touch #mute{bottom:auto;top:234px}
     <h2>Deporte</h2>
     <div id="ss" class="ss"></div>
     <div id="gtw"><h2>Tipo de juego</h2><div id="gt" class="ss"></div></div>
+    <div id="dfw"><h2>Dificultad de los rivales</h2><div id="df" class="ss"></div></div>
     <h2>Relieve</h2>
     <div id="ex" class="ss"></div>
     <button id="go" class="go">Bajar</button>
@@ -199,6 +199,8 @@ const MOODS=[
 {n:'Ventisca',top:0x7b8896,mid:0xa9b3bd,hor:0xc9d1d9,sun:0xeef3f8,sunI:.5,hs:0xe2e8ef,hg:0x8c98a8,hI:.85,sd:[.1,.9,.2],fn:30,ff:700,snow:1}];
 const SPORTS=[{id:'ski',n:'Esquí'},{id:'board',n:'Snowboard'},{id:'para',n:'Parapente'}];
 const GTYPES=[{id:'carrera',n:'Carrera',d:'Contra 4 esquiadores: el primero abajo gana'},{id:'crono',n:'Contrarreloj',d:'Pasa por todas las banderillas: cada fallo suma 5 s'},{id:'libre',n:'Bajada libre',d:'Sin reloj ni rivales, para entrenar saltos, grinds y trucos'}];
+const DIFFS=[{id:'facil',n:'Fácil',d:'Rivales de club: a veces se caen',k:1.12,v:.92,sp:1,rb:0,fall:.012},{id:'medio',n:'Medio',d:'Rivales de competición: hay que bajar limpio',k:.86,v:1.18,sp:.7,rb:.5,fall:0},{id:'dificil',n:'Difícil',d:'Expertos: casi no fallan y no se rinden',k:.5,v:1.55,sp:.35,rb:1.6,fall:0}];
+let diffId='medio';try{diffId=localStorage.getItem('pirineo-dif')||'medio'}catch(e){}if(!DIFFS.some(d=>d.id===diffId))diffId='medio';
 const RIVALS=[{n:'Marta',c:0x1e5bd5,k:.0036,vm:36},{n:'Iñaki',c:0x2fbf62,k:.0039,vm:34},{n:'Lucía',c:0xff7a00,k:.0042,vm:31},{n:'Pau',c:0x8e44ad,k:.0046,vm:28}];
 const PCOL={verde:'#2fbf62',azul:'#1e5bd5',roja:'#d52b1e',negra:'#111'};
 const RESORTS=[{id:'cerler',mood:0},{id:'formigal',mood:1},{id:'panticosa',mood:2},{id:'candanchu',mood:1},{id:'astun',mood:0}];
@@ -434,19 +436,19 @@ function disposeWorld(){if(!world)return;scene.remove(world);world.traverse(o=>{
 const VCAN={};
 function vcan(kind){if(VCAN[kind])return VCAN[kind];const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),R=mul(kind.length*7919+kind.charCodeAt(0)*31);
   const rgb=(r,g,b)=>`rgb(${r|0},${g|0},${b|0})`;
-  if(kind==='stone'||kind==='stoneD'){const b=kind==='stone'?[150,140,124]:[118,112,104];x.fillStyle=kind==='stone'?'#8a8377':'#6e6a63';x.fillRect(0,0,N,N);
-    // mampostería: hiladas irregulares de piedras de tamaño variado, con esquinas redondeadas
-    const hs0=[];let t=0;while(t<N){const h=22+R()*26;hs0.push(h);t+=h}const k=N/t;let y=0;
-    for(const h0 of hs0){const h=h0*k;let xx=-R()*40;while(xx<N){const w=Math.min(90,h*(.9+R()*1.9)),v=(R()-.5)*50,wm=(R()-.5)*18,sh=(R()-.5)*h*.25,hh=h*(.72+R()*.26);x.fillStyle=rgb(b[0]+v+wm,b[1]+v,b[2]+v-wm*.8);
-      for(const o of[0,N,-N]){const cx=xx+o+w/2,cy=y+h/2+sh*.3,pts=[];for(let i=0;i<9;i++){const a=i/9*TAU,rr=1-.12*R();pts.push([cx+Math.cos(a)*(w/2-2)*rr*Math.min(1,1.25*Math.abs(Math.cos(a))**.35),cy+Math.sin(a)*(hh/2-1.5)*rr*Math.min(1,1.25*Math.abs(Math.sin(a))**.35)])}
-        x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<=9;i++){const p=pts[i%9],q=pts[(i-1)%9];x.quadraticCurveTo(q[0],q[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}x.closePath();x.fill();
-        const g=x.createLinearGradient(0,cy-hh/2,0,cy+hh/2);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=g;x.fill();x.fillStyle=rgb(b[0]+v+wm,b[1]+v,b[2]+v-wm*.8)}xx+=w+1+R()*3}y+=h}
-    for(let i=0;i<2200;i++){const v=R()<.5?0:255;x.fillStyle=`rgba(${v},${v},${v},${.03+R()*.06})`;x.fillRect(R()*N,R()*N,1+R()*2,1+R()*2)}}
+  if(kind==='stone'||kind==='stoneD'){const b=kind==='stone'?[138,134,124]:[104,101,95];x.fillStyle=kind==='stone'?'#57534c':'#45423d';x.fillRect(0,0,N,N);
+    // mampostería pirenaica: lajas y mampuestos irregulares, de tamaños distintos, asentados en hiladas torcidas
+    const hs0=[];let t=0;while(t<N){const h=9+R()*12;hs0.push(h);t+=h}const k=N/t;let y=0;
+    for(const h0 of hs0){const h=h0*k;let xx=-R()*40;while(xx<N){const tall=R()<.12,hh=(tall?h*1.7:h*(.62+R()*.36)),w=Math.min(80,hh*(1.1+R()*(tall?1.2:2.8))),yo=y+(h-Math.min(hh,h))*R()*.8,v=(R()-.5)*52,wm=(R()-.5)*20,col=rgb(b[0]+v+wm,b[1]+v+wm*.3,b[2]+v-wm*.5),j=()=>R()*w*.12;
+      for(const o of[0,N,-N]){const x0=xx+o+1,x1=xx+o+w-1,y0=yo+1,y1=yo+hh-1;x.fillStyle=col;x.beginPath();x.moveTo(x0+j(),y0+R()*2);x.lineTo(x0+w*(.3+R()*.4),y0+R()*1.5-.5);x.lineTo(x1-j(),y0+R()*2);x.lineTo(x1-R()*2,y0+hh*(.3+R()*.4));x.lineTo(x1-j(),y1-R()*2);x.lineTo(x0+w*(.3+R()*.4),y1-R()*1.2);x.lineTo(x0+j(),y1-R()*2);x.lineTo(x0+R()*2,y0+hh*(.3+R()*.4));x.closePath();x.fill();
+        const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.2)');x.fillStyle=g;x.fill()}xx+=w+.5+R()*2}y+=h}
+    for(let i=0;i<3000;i++){const v=R()<.5?0:255;x.fillStyle=`rgba(${v},${v},${v},${.03+R()*.07})`;x.fillRect(R()*N,R()*N,1+R()*2,1+R()*2)}
+    for(let i=0;i<70;i++){x.fillStyle=`rgba(${R()<.5?'70,90,60':'150,140,90'},${.05+R()*.06})`;x.beginPath();x.arc(R()*N,R()*N,2+R()*7,0,TAU);x.fill()}}
   else if(kind==='cobble'){x.fillStyle='#6d6a66';x.fillRect(0,0,N,N);for(let i=0;i<900;i++){const px=R()*N,py=R()*N,r=5+R()*7,v=110+R()*60;x.fillStyle=rgb(v,v-3,v-8);
       for(const ox of[0,N,-N])for(const oy of[0,N,-N]){x.beginPath();x.ellipse(px+ox,py+oy,r,r*(.7+R()*.3),R()*3,0,TAU);x.fill()}}
     for(let i=0;i<1500;i++){x.fillStyle=`rgba(255,255,255,${.04+R()*.08})`;x.fillRect(R()*N,R()*N,2,2)}}
   else if(kind==='plaster'){x.fillStyle='#e4dccb';x.fillRect(0,0,N,N);for(let i=0;i<2600;i++){const v=150+R()*90;x.fillStyle=`rgba(${v},${v*.95},${v*.86},${.05+R()*.08})`;const r=1+R()*6;x.beginPath();x.arc(R()*N,R()*N,r,0,TAU);x.fill()}
-    for(let i=0;i<6;i++){const g=x.createLinearGradient(0,0,0,N);g.addColorStop(0,'rgba(120,110,95,0)');g.addColorStop(1,'rgba(120,110,95,.18)');x.fillStyle=g;x.fillRect(R()*N,0,4+R()*10,N)}}
+    for(let i=0;i<40;i++){const r=10+R()*40,g=x.createRadialGradient(0,0,0,0,0,r),px=R()*N,py=R()*N;g.addColorStop(0,'rgba(150,135,110,.10)');g.addColorStop(1,'rgba(150,135,110,0)');x.save();x.translate(px,py);x.fillStyle=g;x.fillRect(-r,-r,2*r,2*r);x.restore()}}
   else if(kind==='slate'){x.fillStyle='#22262d';x.fillRect(0,0,N,N);const th=16,tw=16;
     for(let r=N/th;r>=-1;r--){const y0=r*th,of=(r&1)*tw/2;for(let i=-1;i<=N/tw;i++){const x0=i*tw+of,v=48+R()*30;x.fillStyle=rgb(v,v+3,v+11);x.beginPath();x.moveTo(x0+1,y0);x.lineTo(x0+tw-1,y0);x.lineTo(x0+tw-1,y0+th*.62);x.arc(x0+tw/2,y0+th*.62,tw/2-1,0,Math.PI);x.closePath();x.fill();
       x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;x.stroke()}}}
@@ -455,7 +457,7 @@ function vcan(kind){if(VCAN[kind])return VCAN[kind];const N=256,c=document.creat
   return VCAN[kind]=c}
 function vMats(){const T=k=>{const t=new THREE.CanvasTexture(vcan(k));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return t};
   const S=(k,o={})=>new THREE.MeshStandardMaterial(Object.assign({map:T(k),roughness:.92,metalness:0},o));const lit=/atardecer/.test(mood.id||'')||mood.snow>=1;
-  return{stone:S('stone'),stoneD:S('stoneD'),plaster:S('plaster',{roughness:.95}),slate:S('slate',{roughness:.62,metalness:.08}),wood:S('wood',{roughness:.85}),shutG:S('wood',{color:LIN(0x7fa46f)}),shutR:S('wood',{color:LIN(0xb8735a)}),
+  return{stone:S('stone'),stoneD:S('stoneD'),plaster:S('plaster',{roughness:.95}),slate:S('slate',{roughness:.62,metalness:.08}),wood:S('wood',{roughness:.85}),shutG:S('wood',{color:LIN(0x7fa46f)}),shutR:S('wood',{color:LIN(0xb8735a)}),ashlar:S('plaster',{color:LIN(0xaaa294),roughness:.9}),
     snow:LM(0xeef3f8,{roughness:.55}),glass:LM(0x20262d,{roughness:.15,metalness:.35}),lit:LM(0xffd890,{emissive:lit?0xb07a28:0x3a2a10,roughness:.3}),iron:LM(0x2a2d31,{metalness:.5,roughness:.5}),lamp:LM(0xfff0c8,{emissive:lit?0xffc860:0x555040}),
     street:new THREE.MeshStandardMaterial({map:T('cobble'),roughness:.88,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6})}}
 // acumula piezas por material y las funde en una sola malla por material
@@ -471,41 +473,68 @@ function VB(){const P={},W=new THREE.Matrix4(),o3=new THREE.Object3D();
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.computeBoundingSphere();
       const m=new THREE.Mesh(g,mats[k]);m.castShadow=k!=='glass'&&k!=='lit'&&k!=='lamp';m.receiveShadow=true;grp.add(m)}}}}
 function regObs(ob,ext){OBS.push(ob);for(let gx=Math.floor((ob.x-ext)/20);gx<=Math.floor((ob.x+ext)/20);gx++)for(let gz=Math.floor((ob.z-ext)/20);gz<=Math.floor((ob.z+ext)/20);gz++){const kk=gx+','+gz;if(!OGRID.has(kk))OGRID.set(kk,[]);OGRID.get(kk).push(ob)}}
-const BX=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+const BXC=new Map(),BX=(a,b,c)=>{const k=a.toFixed(2)+','+b.toFixed(2)+','+c.toFixed(2);let g=BXC.get(k);if(!g){g=new THREE.BoxGeometry(a,b,c).toNonIndexed();if(BXC.size<6000)BXC.set(k,g)}return g};
 // cota más baja bajo la planta (los muros se hunden en la ladera, como las casas reales construidas en pendiente)
 function footY(x,z,w,d,ry){const ca=Math.cos(ry),sa=Math.sin(ry);let y0=1e9,y1=-1e9;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1],[0,0],[0,1],[0,-1],[1,0],[-1,0]]){const lx=a*w/2,lz=b*d/2,y=H(x+lx*ca+lz*sa,z-lx*sa+lz*ca);if(y<y0)y0=y;if(y>y1)y1=y}return[y0,y1]}
 /* casa pirenaica: muros de mampostería (o encalados con esquinas de sillar), tejado a dos aguas de losa de pizarra muy inclinado,
    chimenea troncocónica con espantabrujas, ventanas pequeñas con contraventanas y balcón de madera en el hastial */
-function vHouse(V,x,z,w,d,h,ry,o,R){const[y0,y1]=footY(x,z,w,d,ry),dp=Math.max(4,y1-y0+2),ca=Math.cos(ry),sa=Math.sin(ry);V.at(x,y0,z,ry);const M=V.M,wall=o.wall,ph=w/2*(o.pitch||1),oh=.65,oe=.5,th=.34,al=Math.atan2(ph,w/2),ta=Math.tan(al);
+function vHouse(V,x,z,w,d,h,ry,o,R){const[y0,y1]=footY(x,z,w,d,ry),dp=Math.max(4,y1-y0+2),ca=Math.cos(ry),sa=Math.sin(ry);V.at(x,y0,z,ry);const M=V.M,wall=o.wall,ph=w/2*(o.pitch||1),oh=.8,oe=o.row?.2:.55,th=.3,al=Math.atan2(ph,w/2),ta=Math.tan(al),trim=wall==='plaster'?'stone':'ashlar',home=!o.borda&&!o.church;
   V.add(wall,BX(w,h+dp,d),M(0,(h-dp)/2,0));
-  if(wall==='plaster'){for(const sx of[-1,1])for(const sz of[-1,1])V.add('stone',BX(.62,h+dp+.02,.62),M(sx*(w/2-.28),(h-dp)/2,sz*(d/2-.28)));V.add('stoneD',BX(w+.1,1.2,d+.1),M(0,.2,0))}
-  else V.add('stoneD',BX(w+.14,.8,d+.14),M(0,.1,0));
+  // zócalo de piedra más oscura
+  V.add('stoneD',BX(w+.12,dp+.75,d+.12),M(0,(.75-dp)/2,0));
+  // esquinas de sillares alternos
+  if(home)for(const sx of[-1,1])for(const sz of[-1,1])for(let yy=.75,k=0;yy<h-.35;yy+=.5,k++){const L=k%2?1:.55,Wd=k%2?.55:1;V.add(trim,BX(L,.46,Wd),M(sx*(w/2-L/2+.05),yy+.23,sz*(d/2-Wd/2+.05)))}
+  // cornisa bajo el alero
+  if(home)for(const sd of[-1,1])V.add(trim,BX(.3,.22,d+.02),M(sd*(w/2+.08),h-.12,0));
+  // hastial: piedra o tablazón de madera (granero bajo cubierta)
   const sh=new THREE.Shape();sh.moveTo(-w/2,0);sh.lineTo(w/2,0);sh.lineTo(0,ph);sh.closePath();const gg=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false});gg.translate(0,0,-d/2);V.add(o.borda?'wood':wall,gg,M(0,h,0));
+  if(o.gw&&home){const s2=new THREE.Shape();s2.moveTo(-w/2+.5,0);s2.lineTo(w/2-.5,0);s2.lineTo(0,ph-.5*ta);s2.closePath();for(const sz of[-1,1]){const g2=new THREE.ExtrudeGeometry(s2,{depth:.08,bevelEnabled:false});V.add('wood',g2,M(0,h+.05,sz*(d/2+.01)-(sz<0?.08:0)));
+    V.add('glass',BX(.9,.8,.1),M(0,h+ph*.38,sz*(d/2+.07)))}}
+  // tejado de losa: dos faldones con alero, tabla de alero y nieve
   const sl=(w/2+oh)/Math.cos(al)+.1,len=d+2*oe;
   for(const sd of[-1,1]){const xm=sd*(w/2+oh)/2,ym=h+th+ph-(w/2+oh)/2*ta,nx=sd*Math.sin(al),ny=Math.cos(al);
     V.add('slate',BX(sl,th,len),M(xm-nx*th/2,ym-ny*th/2,0,0,-sd*al),true);
+    V.add('wood',BX(.1,.3,len),M(sd*(w/2+oh-.04),h-oh*ta+.02,0));
     if(o.snow)V.add('snow',BX(sl*.97,.3,len-.12),M(xm+nx*.15,ym+ny*.15,0,0,-sd*al))}
   V.add('slate',BX(.55,.4,len+.05),M(0,h+th+ph+.02,0),true);
-  if(!o.borda&&!o.church){const cx=(R()<.5?-1:1)*w*.2,cz=(R()-.5)*d*.5,yr=h+th+ph-Math.abs(cx)*ta;
-    V.add(wall==='plaster'?'plaster':'stone',new THREE.CylinderGeometry(.5,.66,3.4,10),M(cx,yr+.5,cz));
-    V.add('slate',new THREE.ConeGeometry(.92,1.1,10),M(cx,yr+2.75,cz),true);V.add('stoneD',new THREE.SphereGeometry(.2,6,4),M(cx,yr+3.4,cz))}
+  // tablas de remate en los hastiales
+  if(!o.row||R()<.5)for(const sz of[-1,1])for(const sd of[-1,1]){V.add('wood',BX(sl,.24,.1),M(xmS(sd),h+ph-(w/2+oh)/2*ta-.05,sz*(len/2-.04),0,-sd*al))}
+  function xmS(sd){return sd*(w/2+oh)/2}
+  // chimenea troncocónica con espantabrujas
+  if(home){const cx=(R()<.5?-1:1)*w*.2,cz=(R()-.5)*d*.5,yr=h+th+ph-Math.abs(cx)*ta;
+    V.add(wall==='plaster'?'plaster':'stone',new THREE.CylinderGeometry(.5,.7,3.6,10),M(cx,yr+.6,cz));V.add('stoneD',new THREE.CylinderGeometry(.62,.62,.18,10),M(cx,yr+2.2,cz));
+    V.add('slate',new THREE.ConeGeometry(.95,1.1,10),M(cx,yr+2.85,cz),true);V.add('stoneD',new THREE.SphereGeometry(.2,6,4),M(cx,yr+3.5,cz))}
   // fachadas: +x y -x a lo largo (d), +z y -z en los hastiales (w)
-  const faces=[[w/2,0,Math.PI/2,d],[-w/2,0,-Math.PI/2,d],[0,d/2,0,w],[0,-d/2,Math.PI,w]].map(([fx,fz,r2,L])=>{const X=x+fx*ca+fz*sa,Z=z-fx*sa+fz*ca;return{fx,fz,r2,L,g:H(X,Z)-y0}});
+  const faces=[[w/2,0,Math.PI/2,d],[-w/2,0,-Math.PI/2,d],[0,d/2,0,w],[0,-d/2,Math.PI,w]].map(([fx,fz,r2,L],k)=>{const X=x+fx*ca+fz*sa,Z=z-fx*sa+fz*ca;return{k,fx,fz,r2,L,X,Z,g:H(X,Z)-y0}});
   const put=(f,t,off,k,g,y)=>{const tx=Math.cos(f.r2),tz=-Math.sin(f.r2),nx=Math.sin(f.r2),nz=Math.cos(f.r2);V.add(k,g,M(f.fx+tx*t+nx*off,y,f.fz+tz*t+nz*off,f.r2))};
-  let door=null;if(!o.church){door=faces.slice(0,3).reduce((a,b)=>b.g<a.g?b:a);const dy=door.g;
-    put(door,0,.05,'wood',BX(o.borda?2.6:1.25,o.borda?2.8:2.3,.16),dy+(o.borda?1.4:1.15));put(door,0,.1,o.borda?'stoneD':'stone',BX(o.borda?3.2:1.9,.5,.3),dy+(o.borda?3:2.5));
-    if(!o.borda)put(door,0,.45,'slate',BX(2.2,.12,.9),dy+2.95)}
+  // buhardilla (lucana) en el faldón de la calle
+  const front=o.sx!==undefined?faces.reduce((a,b)=>Math.hypot(b.X-o.sx,b.Z-o.sz)<Math.hypot(a.X-o.sx,a.Z-o.sz)?b:a):null;
+  if(o.dorm&&w>=7.5&&front&&front.k<2){const sd=front.k===0?1:-1,fx=w/2-1.1,dz=(R()-.5)*d*.3,yb=h+(w/2-fx)*ta;
+    V.add(wall==='plaster'?'plaster':'stone',BX(1.6,1.7,1.7),M(sd*(fx-.2),yb+.6,dz));V.add('glass',BX(.1,.85,.75),M(sd*(fx+.62),yb+.75,dz));V.add('wood',BX(.14,1.05,.1),M(sd*(fx+.64),yb+.75,dz));
+    const rf=new THREE.ConeGeometry(1.45,1,4);rf.rotateY(Math.PI/4);V.add('slate',rf,M(sd*(fx-.25),yb+1.95,dz),true);if(o.snow)V.add('snow',new THREE.ConeGeometry(1.3,.85,4).rotateY(Math.PI/4),M(sd*(fx-.25),yb+2.05,dz))}
+  let door=null;if(!o.church){door=front||faces.slice(0,3).reduce((a,b)=>b.g<a.g?b:a);const dy=door.g;
+    if(o.borda){put(door,0,.05,'wood',BX(2.6,2.8,.16),dy+1.4);put(door,0,.1,'stoneD',BX(3.2,.5,.3),dy+3)}
+    else{put(door,0,-.02,'wood',BX(1.2,2.25,.14),dy+1.12);for(const s2 of[-1,1])put(door,s2*.78,.08,trim,BX(.36,2.35,.3),dy+1.17);
+      if(wall!=='plaster'){put(door,0,.08,trim,new THREE.TorusGeometry(.82,.2,4,12,Math.PI),dy+2.3);put(door,0,.04,wall,BX(1.3,.75,.1),dy+2.6)}
+      else{put(door,0,.08,trim,BX(1.95,.32,.3),dy+2.45);put(door,0,.45,'slate',BX(2.2,.12,.9),dy+3)}
+      put(door,0,.35,'stoneD',BX(1.8,.22,.7),dy+.11)}}
   const nf=o.church?0:Math.max(1,Math.floor((h-.4)/2.8)),shut=o.shut;
-  for(const f of faces)for(let fl=0;fl<nf;fl++){const y=.6+fl*2.8+1.5;if(y-.7<f.g+.3)continue;if(o.borda&&fl===0)continue;const cnt=Math.max(1,Math.floor(f.L/3.3));
-    for(let i=0;i<cnt;i++){const t=(i+.5)*f.L/cnt-f.L/2;if(f===door&&fl===0&&Math.abs(t)<1.6)continue;if(R()<(o.borda?.6:.22))continue;
-      put(f,t,.04,R()<o.lit?'lit':'glass',BX(.8,1.05,.12),y);put(f,t,.09,wall==='plaster'?'stone':'stoneD',BX(1.15,.22,.24),y+.64);put(f,t,.1,'stoneD',BX(1.05,.12,.32),y-.59);
-      if(!o.borda)for(const s of[-1,1])put(f,t+s*.66,.1,shut,BX(.46,1.08,.06),y)}}
-  if(o.balcony&&nf>=2){const f=faces[2],y=.6+2.8+.05,bw=Math.min(w-1.2,w*.7);put(f,0,.6,'wood',BX(bw,.16,1.2),y);put(f,0,1.16,'wood',BX(bw,.1,.1),y+1.02);put(f,0,1.16,'wood',BX(bw,.1,.1),y+.18);
-    for(let t=-bw/2+.05;t<=bw/2;t+=.3)put(f,t,1.16,'wood',BX(.1,.95,.05),y+.6);for(const s of[-1,1])put(f,s*(bw/2-.05),.6,'wood',BX(.1,1,1.1),y+.6)}
-  if(o.church){for(const f of faces.slice(0,2))for(let t=-d/2+3;t<d/2-2;t+=4)put(f,t,.04,'glass',BX(.45,1.5,.12),h-2.6);
-    const f=faces[2];put(f,0,.05,'wood',BX(1.9,3.2,.2),faces[2].g+1.6);const ar=new THREE.TorusGeometry(1.25,.3,6,14,Math.PI);put(f,0,.18,'stone',ar,faces[2].g+3.2);
+  for(const f of faces)for(let fl=0;fl<nf;fl++){const y=.6+fl*2.8+1.5;if(y-.7<f.g+.3)continue;if(o.borda&&fl===0)continue;if(o.row&&f.k>1&&R()<.75)continue;const cnt=Math.max(1,Math.floor(f.L/3.1));
+    for(let i=0;i<cnt;i++){const t=(i+.5)*f.L/cnt-f.L/2;if(f===door&&fl===0&&Math.abs(t)<1.7)continue;if(R()<(o.borda?.6:.18))continue;
+      const sm=fl===nf-1&&nf>2,ww=sm?.65:.8,wh=sm?.8:1.1;
+      put(f,t,-.03,R()<o.lit?'lit':'glass',BX(ww,wh,.12),y);
+      if(!o.borda){put(f,t,.03,'wood',BX(.06,wh,.05),y);put(f,t,.03,'wood',BX(ww,.06,.05),y+wh*.12)}
+      for(const s2 of[-1,1])put(f,t+s2*(ww/2+.1),.07,trim,BX(.2,wh+.2,.2),y);
+      put(f,t,.08,wall==='plaster'?trim:'wood',BX(ww+.6,.24,.24),y+wh/2+.12);put(f,t,.1,'stoneD',BX(ww+.4,.1,.36),y-wh/2-.05);
+      if(!o.borda&&!sm)for(const s2 of[-1,1])put(f,t+s2*(ww/2+.47),.13,shut,BX(.5,wh+.05,.06),y)}}
+  if(o.balcony&&nf>=2){const f=door&&door.k<2?door:faces[2],y=.6+2.8+.05,bw=Math.min(f.L-1.4,4.6);put(f,0,.6,'wood',BX(bw,.16,1.2),y);put(f,0,1.16,'wood',BX(bw,.1,.1),y+1.02);put(f,0,1.16,'wood',BX(bw,.1,.1),y+.18);
+    for(let t=-bw/2+.05;t<=bw/2;t+=.3)put(f,t,1.16,'wood',BX(.1,.95,.05),y+.6);for(const s2 of[-1,1])put(f,s2*(bw/2-.05),.6,'wood',BX(.1,1,1.1),y+.6);
+    for(const s2 of[-1,1])put(f,s2*(bw/2-.2),.55,'wood',BX(.12,.12,1),y-.3)}
+  if(o.church){for(const f of faces.slice(0,2))for(let t=-d/2+3;t<d/2-2;t+=4){put(f,t,-.02,'glass',BX(.45,1.5,.12),h-2.6);for(const s2 of[-1,1])put(f,t+s2*.35,.06,'ashlar',BX(.25,1.7,.2),h-2.6)}
+    for(const sx of[-1,1])for(const sz of[-1,1])for(let yy=.4,k=0;yy<h-.4;yy+=.55,k++){const L=k%2?1.1:.6,Wd=k%2?.6:1.1;V.add('ashlar',BX(L,.5,Wd),M(sx*(w/2-L/2+.05),yy+.25,sz*(d/2-Wd/2+.05)))}
+    const f=faces[2];put(f,0,.05,'wood',BX(1.9,3.2,.2),faces[2].g+1.6);const ar=new THREE.TorusGeometry(1.25,.3,6,14,Math.PI);put(f,0,.18,'ashlar',ar,faces[2].g+3.2);
     put(f,0,.06,'glass',new THREE.CylinderGeometry(.75,.75,.12,16).rotateX(Math.PI/2),h+ph*.4)}
-  regObs({t:'box',x,z,ax:ca,az:-sa,hw:w/2+.15,hd:d/2+.15,top:y0+h+ph,msg:'¡Contra una casa!'},Math.hypot(w,d)/2+1);return y0}
+  regObs({t:'box',x,z,ax:ca,az:-sa,hw:w/2+.15,hd:d/2+.15,top:y0+h+ph,msg:o.borda?'¡Contra una borda!':'¡Contra una casa!'},Math.hypot(w,d)/2+1);return y0}
 // iglesia románica: nave, ábside semicircular y torre campanario con chapitel de pizarra
 function vChurch(V,x,z,ry,R){const w=9.5,d=21,h=8.5,y0=vHouse(V,x,z,w,d,h,ry,{wall:'stone',church:true,snow:true,pitch:.85,shut:'wood'},R),M=V.M,ca=Math.cos(ry),sa=Math.sin(ry);
   V.at(x,y0,z,ry);V.add('stone',new THREE.CylinderGeometry(4.3,4.3,h+3,20,1,false,Math.PI/2,Math.PI),M(0,(h-3)/2,-d/2));V.add('slate',new THREE.ConeGeometry(4.85,3.4,20,1,true,Math.PI/2,Math.PI),M(0,h+1.6,-d/2),true);
@@ -536,9 +565,9 @@ function village(p,Rn,VM,sign){
   const sat=(A,B)=>{for(const f of[A,B]){const ca=Math.cos(f.ry),sa=Math.sin(f.ry);for(const[ax,az]of[[ca,-sa],[sa,ca]]){const pr=R=>{let lo=1e9,hi=-1e9;for(const[x,z]of corners(R.x,R.z,R.hw,R.hd,R.ry).slice(0,4)){const p=x*ax+z*az;lo=Math.min(lo,p);hi=Math.max(hi,p)}return[lo,hi]},[a0,a1]=pr(A),[b0,b1]=pr(B);if(a1<b0||b1<a0)return false}}return true};
   const clear=(x,z,r,noStreet)=>{if(tw&&nearCourse(x,z)<tw/2+r+2)return false;for(const[A,B]of lifts)if(dSeg(x,z,A.x,A.z,B.x,B.z)<r+7)return false;
     for(const b of BUILT)if(Math.hypot(x-b.x,z-b.z)<b.r+r)return false;for(const f of FP)if(f.hw?cRect(x,z,r,f):Math.hypot(x-f.x,z-f.z)<f.r+r)return false;if(noStreet&&ST.length&&segD(x,z,ST)<r+2.8)return false;return true};
-  const clearH=(x,z,w,d,ry)=>{const C=corners(x,z,w/2,d/2,ry),me={x,z,hw:w/2+.35,hd:d/2+.35,ry};if(tw&&C.some(([a,b])=>nearCourse(a,b)<tw/2+3))return false;for(const[A,B]of lifts)if(dSeg(x,z,A.x,A.z,B.x,B.z)<Math.hypot(w,d)/2+7)return false;
-    for(const b of BUILT)if(Math.hypot(x-b.x,z-b.z)<b.r+Math.hypot(w,d)/2)return false;for(const f of FP)if(f.hw?sat(me,f):cRect(f.x,f.z,f.r,me))return false;if(ST.length&&C.some(([a,b])=>segD(a,b,ST)<3.3))return false;return true};
-  const flat=(x,z,w,d,ry,m)=>{const[a,b]=footY(x,z,w,d,ry);return b-a<m};
+  const clearH=(x,z,w,d,ry,m=.35)=>{const C=corners(x,z,w/2,d/2,ry),me={x,z,hw:w/2+m,hd:d/2+m,ry};if(tw&&C.some(([a,b])=>nearCourse(a,b)<tw/2+3))return false;for(const[A,B]of lifts)if(dSeg(x,z,A.x,A.z,B.x,B.z)<Math.hypot(w,d)/2+7)return false;
+    for(const b of BUILT)if(Math.hypot(x-b.x,z-b.z)<b.r+Math.hypot(w,d)/2)return false;for(const f of FP)if(f.hw?sat(me,f):cRect(f.x,f.z,f.r,me))return false;if(ST.length&&C.some(([a,b])=>segD(a,b,ST)<SH+.15))return false;return true};
+  const SH=2.6,flat=(x,z,w,d,ry,m)=>{const[a,b]=footY(x,z,w,d,ry);return b-a<m};
   // plaza
   const PR=big?15:11;
   // iglesia en un lado de la plaza, con la puerta mirando a ella
@@ -555,26 +584,35 @@ function village(p,Rn,VM,sign){
   for(const s of ST.slice()){if(s.length<9||Rn()<.35)continue;const i=4+Math.floor(Rn()*(s.length-6)),A=s[i],B=s[i+1],a=Math.atan2(B[1]-A[1],B[0]-A[0])+(Rn()<.5?1:-1)*Math.PI/2,q=walk(A[0]+Math.cos(a)*4,A[1]+Math.sin(a)*4,a,big?110:70);if(q.length>3)ST.push([A,...q])}
   if(!church)for(const s of ST){for(let i=2;i<s.length-2&&!church;i+=2)for(const sd of[-1,1]){const A=s[i],B=s[i+1],dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz),x=A[0]-dz/l*sd*15,z=A[1]+dx/l*sd*15,ry=Math.atan2(A[0]-x,A[1]-z);
       const ox=x+Math.cos(ry)*3,oz=z-Math.sin(ry)*3;if(clearH(ox,oz,17,24,ry)&&flat(ox,oz,17,24,ry,11)){church={x,z,ry};FP.push({x:ox,z:oz,hw:9,hd:12.5,ry});break}}if(church)break}
-  // casas a ambos lados de las calles, alineadas con ellas
-  const target=big?60:26,wallP=Rn()<.5?.25:.45;let nh=0,maxd=PR+20;const lit=/atardecer/.test(mood.id||'')||mood.snow>=1?.5:.14;
-  for(const s of ST){let acc=6+Rn()*4;for(let i=0;i<s.length-1&&nh<target;i++){const A=s[i],B=s[i+1],L=Math.hypot(B[0]-A[0],B[1]-A[1]),tx=(B[0]-A[0])/L,tz=(B[1]-A[1])/L;
-    for(;acc<L&&nh<target;acc+=2){const px=A[0]+tx*acc,pz=A[1]+tz*acc;for(const side of[-1,1]){if(Rn()<.25)continue;
-      const gable=Rn()<.4,w=7.5+Rn()*4,d=9+Rn()*6,h=(Rn()<.3?8.4:5.6)+Rn()*1.2,across=gable?d:w,off=3.1+1+across/2,x=px-tz*side*off,z=pz+tx*side*off;
-      let ry=Math.atan2(tx,tz);if(gable)ry+=Math.PI/2*side;const r=Math.hypot(w,d)/2;
-      if(!clearH(x,z,w,d,ry)||!flat(x,z,w,d,ry,7.5))continue;
-      vHouse(V,x,z,w,d,h+(footY(x,z,w,d,ry)[1]-footY(x,z,w,d,ry)[0])*.4,ry,{wall:Rn()<wallP?'plaster':'stone',snow:Rn()<.8,pitch:.9+Rn()*.25,balcony:Rn()<.55,lit,shut:Rn()<.6?'shutG':Rn()<.5?'shutR':'wood'},Rn);FP.push({x,z,hw:w/2,hd:d/2,ry});nh++;maxd=Math.max(maxd,Math.hypot(x-cx,z-cz)+r+10);acc+=(gable?w:d)*.5+.5}}
-    acc-=L}}
+  // casas en hilera a ambos lados de las calles, pegadas unas a otras como en los pueblos del Pirineo
+  const target=big?84:40,wallP=Rn()<.5?.2:.4;let nh=0,maxd=PR+20;const lit=/atardecer/.test(mood.id||'')||mood.snow>=1?.5:.14;
+  const house=(x,z,w,d,h,ry,sx,sz,row)=>{vHouse(V,x,z,w,d,h+(footY(x,z,w,d,ry)[1]-footY(x,z,w,d,ry)[0])*.35,ry,{wall:Rn()<wallP?'plaster':'stone',snow:Rn()<.85,pitch:.85+Rn()*.3,balcony:Rn()<.45,gw:Rn()<.35,dorm:Rn()<.35,row,sx,sz,lit,shut:Rn()<.6?'shutG':Rn()<.5?'shutR':'wood'},Rn);
+    FP.push({x,z,hw:w/2,hd:d/2,ry});nh++;maxd=Math.max(maxd,Math.hypot(x-cx,z-cz)+Math.hypot(w,d)/2+10)};
+  for(const s of ST){const cum=[0];for(let i=1;i<s.length;i++)cum.push(cum[i-1]+Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]));const Ls=cum[cum.length-1];
+    const smp=a=>{let i=1;while(i<s.length-1&&cum[i]<a)i++;const A=s[i-1],B=s[i],l=cum[i]-cum[i-1]||1,t=Math.min(1,Math.max(0,(a-cum[i-1])/l));return[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,(B[0]-A[0])/l,(B[1]-A[1])/l]};
+    let last=0;for(const side of[-1,1]){let acc=Rn()*3,miss=0;
+      while(acc<Ls-3&&nh<target){const gable=Rn()<.14,fr=gable?7.5+Rn()*2.5:6+Rn()*3.6,dep=gable?9.5+Rn()*3.5:7.5+Rn()*2.5,[px,pz,tx,tz]=smp(acc+fr/2),set=Rn()<.7?Rn()*.25:.5+Rn()*1.5,off=SH+.35+set+dep/2,x=px-tz*side*off,z=pz+tx*side*off;
+        let w=dep,d=fr,ry=Math.atan2(tx,tz);if(gable){w=fr;d=dep;ry+=Math.PI/2}
+        if(!clearH(x,z,w,d,ry,-.3)||!flat(x,z,w,d,ry,9)){acc+=1.5;if(++miss>6&&nh>target*.7)break;continue}miss=0;
+        // de vez en cuando, en vez de casa, la tapia de un huerto o un corral con su portón
+        if(Rn()<.09&&nh>3){const L=fr,oo=SH+.6,wx=px-tz*side*oo,wz=pz+tx*side*oo,wry=Math.atan2(tx,tz),[a0,a1]=footY(wx,wz,.5,L,wry),hh=2.1,dd=a1-a0+1.5;V.at(wx,a0,wz,wry);
+          V.add('stone',BX(.5,hh+dd,L),V.M(0,(hh-dd)/2,0));V.add('slate',BX(.75,.14,L+.05),V.M(0,hh+.06,0),true);if(L>4)V.add('wood',BX(.12,1.9,2.6),V.M(side*.3,a1-a0+.95,0));
+          regObs({t:'box',x:wx,z:wz,ax:Math.cos(wry),az:-Math.sin(wry),hw:.4,hd:L/2,top:a1+hh,msg:'¡Contra una tapia!'},L/2+1);FP.push({x:wx,z:wz,hw:.3,hd:L/2,ry:wry});acc+=fr;last=Math.max(last,acc);continue}
+        const fl=Rn()<.35?3:2;house(x,z,w,d,(fl===3?8.7:5.9)+Rn()*.5,ry,px,pz,true);acc+=fr;last=Math.max(last,acc)}}
+    // la calle se acaba donde se acaban las casas
+    let k=s.length;while(k>2&&cum[k-2]>last+8)k--;s.length=k;if(last<6)s.dead=1}
+  for(let i=ST.length-1;i>=0;i--)if(ST[i].dead)ST.splice(i,1);
   if(church){vChurch(V,church.x,church.z,church.ry,Rn);maxd=Math.max(maxd,PR+30)}
   // bordas (pajares) dispersas por los prados de alrededor
   for(let i=0,nb=0;i<80&&nb<(big?9:6);i++){const a=Rn()*TAU,dd=maxd+15+Rn()*110,x=cx+Math.cos(a)*dd,z=cz+Math.sin(a)*dd,ry=Rn()*TAU,w=7+Rn()*3,d=10+Rn()*4;
     if(!clearH(x,z,w,d,ry)||!flat(x,z,w,d,ry,3.5))continue;vHouse(V,x,z,w,d,5+Rn()*1.5,ry,{wall:'stone',borda:true,snow:true,pitch:1,lit:0,shut:'wood'},Rn);FP.push({x,z,hw:w/2,hd:d/2,ry});nb++}
   // calles y plaza
-  for(const s of ST)ribbon(s,6,VM.street,world);
+  for(const s of ST)ribbon(s,SH*2,VM.street,world);
   {const pts=[];for(let i=0;i<=24;i++){const a=i/24*TAU;pts.push([cx+Math.cos(a)*PR*.5,cz+Math.sin(a)*PR*.5])}ribbon(pts,PR,VM.street,world)}
   // fuente en el centro de la plaza y farolas en las calles
   if(!tw||nearCourse(cx,cz)>tw/2+3){const y=H(cx,cz);V.at(cx,y,cz,0);V.add('stoneD',new THREE.CylinderGeometry(1.9,2.1,1.1,16),V.M(0,.25,0));V.add('glass',new THREE.CylinderGeometry(1.65,1.65,.06,16),V.M(0,.78,0));
     V.add('stone',new THREE.CylinderGeometry(.32,.4,2.1,8),V.M(0,1.1,0));V.add('stone',new THREE.SphereGeometry(.42,8,6),V.M(0,2.3,0));regObs({t:'rock',x:cx,z:cz,r:2.1,top:y+1,msg:'¡Contra la fuente!'},3)}
-  for(const s of ST)for(let i=2;i<s.length;i+=4){const[A,B]=[s[i-1],s[i]],dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz)||1,sd=i%8<4?1:-1,x=B[0]-dz/l*sd*3.2,z=B[1]+dx/l*sd*3.2;if(!clear(x,z,.3))continue;const y=H(x,z);
+  for(const s of ST)for(let i=2;i<s.length;i+=4){const[A,B]=[s[i-1],s[i]],dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz)||1,sd=i%8<4?1:-1,x=B[0]-dz/l*sd*(SH-.35),z=B[1]+dx/l*sd*(SH-.35);if(!clear(x,z,.3))continue;const y=H(x,z);
     V.at(x,y,z,Math.atan2(dx,dz)+(sd>0?Math.PI/2:-Math.PI/2));V.add('iron',new THREE.CylinderGeometry(.07,.1,3.7,6),V.M(0,1.75,0));V.add('iron',BX(.07,.07,.7),V.M(0,3.55,.32));V.add('lamp',BX(.26,.34,.26),V.M(0,3.3,.62))}
   V.build(VM,world);
   // cartel con el nombre a la entrada
@@ -902,7 +940,7 @@ function reset(){
   if(sport==='para'){P.y+=20;P.vx=Math.sin(s.yaw)*18;P.vz=Math.cos(s.yaw)*18}
   if(HELI){HELI=null;if(heliM)heliM.visible=false;heliSound(false);$('#fade').style.opacity=0;if(PL)PL.root.visible=true}
   T=0;score=0;stuckT=0;BOOST=.3;COMBO=0;LASTT=-9;camA=s.yaw;DIST=0;VMAX=0;DROP=P.y;PEN=0;GRINDT=0;P.ci=0;P.grind=null;
-  RIV.forEach(r=>{r.pick=null;r.s=12;r.v=3;r.t=0;r.done=false;r.ft=0;r.y=0;r.vy=0;r.ground=true;r.off=r.lane;upRiv(r,0)});
+  RIV.forEach(r=>{r.pick=null;r.fallT=0;r.s=12;r.v=3;r.t=0;r.done=false;r.ft=0;r.y=0;r.vy=0;r.ground=true;r.off=r.lane;upRiv(r,0)});
   GATES.forEach((g,i)=>{g.res=null;g.mats.forEach(m=>m.color.set(i%2?0x1e5bd5:0xd52b1e))});RINGS.forEach(r=>{r.ok=false;r.m.material.color.set(0xf6c400)});
   patch(P.x,P.z);trailReset()}
 /* ---------- helicóptero del freeride: te recoge donde estás y te deja en el punto elegido del mapa ---------- */
@@ -989,8 +1027,10 @@ function upGrind(dt){const g=P.grind,r=g.r;g.sp+=G*((r.y0-r.y1)/r.len)*g.dir*dt-
   const end=g.u<0||g.u>r.len||g.sp<1.5,jump=key.j;key.j=0;
   PL.root.position.set(P.x,P.y,P.z);PL.yawG.rotation.y=Math.atan2(P.vx,P.vz)+(sport==='board'?0:Math.PI/2)*.9;PL.slope.rotation.set(0,0,0);PL.tilt.rotation.set(0,0,Math.sin(g.t*9)*.08);poseRig(PL.R,{c:.45,st:Math.sin(g.t*5)*.3,brk:0});if(Math.random()<.5)emit(P.x,P.y,P.z,0,1,0,1,2);
   if(end||jump){COMBO=T-LASTT<3.5?COMBO+1:1;LASTT=T;const pts=Math.round((60+g.t*260)*Math.min(5,COMBO));score+=pts;BOOST=Math.min(1,BOOST+.1+g.t*.12);pop((r.box?'Boardslide':'Grind')+' '+g.t.toFixed(1)+' s','+'+pts.toLocaleString('es-ES'));P.grind=null;P.ground=false;P.air=0;P.spin=P.flip=P.grab=0;P.vy=jump?7:1.5;P.jumped=true;P.yaw=Math.atan2(P.vx,P.vz)}}
-function upRiv(r,dt){const p=COURSE.path;if(!r.done&&dt>0){const a=at(p,r.s),b=at(p,r.s+6),sl=(H(a.x,a.z)-H(b.x,b.z))/6;let acc=G*sl/Math.sqrt(1+sl*sl)-r.k*r.v*r.v-.25;if(r.v<9)acc=Math.max(acc,2.4);
-    r.v=Math.min(r.vm,Math.max(0,r.v+acc*dt));r.s+=r.v*dt;r.t+=dt;if(r.s>=COURSE.fin){r.done=true;r.ft=r.t}}
+function upRiv(r,dt){const p=COURSE.path;if(!r.done&&dt>0){const D=DIFFS.find(d=>d.id===diffId),b0=RIVALS[0],k=b0.k*(1+(r.k/b0.k-1)*D.sp)*D.k,a=at(p,r.s),b=at(p,r.s+6),sl=(H(a.x,a.z)-H(b.x,b.z))/6;let vm=(b0.vm+(r.vm-b0.vm)*D.sp)*D.v*(EX===1?.9:1),acc=G*sl/Math.sqrt(1+sl*sl)-k*(EX===1?1.18:1)*r.v*r.v-.25;if(r.v<9)acc=Math.max(acc,2.4);
+    if(D.rb&&state==='play'&&!P.done&&p[P.ci]){const gap=p[P.ci].s-r.s;if(gap>0){acc+=Math.min(3,gap*.025)*D.rb;vm*=1+Math.min(.18,gap*.0012*D.rb)}}
+    if(D.fall&&r.ground&&r.v>15&&Math.random()<D.fall*dt){r.v*=.2;r.fallT=1.2}if(r.fallT>0){r.fallT-=dt;acc=Math.min(acc,0)}
+    r.v=Math.min(vm,Math.max(0,r.v+acc*dt));r.s+=r.v*dt;r.t+=dt;if(r.s>=COURSE.fin){r.done=true;r.ft=r.t}}
   if(!r.pick)r.pick=(COURSE.br||[]).map(()=>Math.random()<.5);const tgt=r.lane+Math.sin(r.s*.03+r.ph)*COURSE.tw*.18+brAt(r.s,r.pick);r.off+=(tgt-r.off)*Math.min(1,dt*2);
   const a=at(p,Math.min(r.s,p.len-1)),x=a.x+a.dz*r.off,z=a.z-a.dx*r.off,gh=H(x,z);
   if(r.ground&&!r.done){for(const o of OBJ){const ds=o.s-r.s;if(ds>0&&ds<r.v*.3+1.5&&Math.abs(o.o-r.off)<o.hw+1.2){r.vy=o.kind==='kick'?8:6;r.ground=false;break}}}
@@ -1011,7 +1051,7 @@ function upSki(dt){
     if(s>.5){const va=Math.atan2(P.vx,P.vz),d=wrap(P.yaw-va),grip=P.crash>0?.6:D?2.5:6,na=va+d*(1-Math.exp(-grip*dt));s*=Math.max(0,1-Math.abs(Math.sin(d))*(D?2.4:.35)*dt);P.vx=Math.sin(na)*s;P.vz=Math.cos(na)*s}
     if(U&&s<9){P.vx+=Math.sin(P.yaw)*6*dt;P.vz+=Math.cos(P.yaw)*6*dt}
     if(GR&&P.out>4){const f=Math.min(30,(P.out-4)*3),dx=P.tx-P.x,dz=P.tz-P.z,l=Math.hypot(dx,dz)||1;P.vx+=dx/l*f*dt;P.vz+=dz/l*f*dt;if(msgT<=0)msg('Vuelve a la pista',1)}
-    if(COURSE.path&&P.out<0&&COURSE.path[P.ci].up&&s<8&&P.crash<=0){const q=COURSE.path[Math.min(COURSE.path.length-1,P.ci+1)];P.vx+=q.dx*10*dt;P.vz+=q.dz*10*dt;if(msgT<=0)msg('Tramo llano o de subida: avanzas patinando',1.5)}
+    if(COURSE.path&&P.out<0&&COURSE.path[P.ci]&&COURSE.path[P.ci].up&&s<8&&P.crash<=0){const q=COURSE.path[Math.min(COURSE.path.length-1,P.ci+1)];P.vx+=q.dx*10*dt;P.vz+=q.dz*10*dt;if(msgT<=0)msg('Tramo llano o de subida: avanzas patinando',1.5)}
     s=Math.hypot(P.vx,P.vz);
     if(s>0){const dec=((U?.0016:.003)*s*s+.25+(D?6:0)+(P.crash>0?8:0))*dt,ns=Math.max(0,s-dec);P.vx*=ns/s;P.vz*=ns/s}
     if(key.b&&BOOST>0&&P.crash<=0){P.vx+=Math.sin(P.yaw)*14*dt;P.vz+=Math.cos(P.yaw)*14*dt;BOOST=Math.max(0,BOOST-dt*.22);if(Math.random()<.6)emit(P.x,P.y+.3,P.z,-P.vx*.2,1.5,-P.vz*.2,2,2)}
@@ -1076,7 +1116,7 @@ function showRes(){if(state!=='fin')return;
     for(let i=0;i<20000&&RIV.some(r=>!r.done);i++)RIV.forEach(r=>upRiv(r,.05));
     const my=T+PEN,rows=[{n:'Tú',t:my,me:1},...RIV.map(r=>({n:r.n,t:r.ft}))].sort((a,b)=>a.t-b.t),pos=rows.findIndex(r=>r.me)+1;
     $('#rt').textContent=pos===1?'¡Primero en '+COURSE.dest+'!':pos+'.º puesto';
-    st=rows.map((r,i)=>[(i+1)+'.º '+r.n+(r.me&&PEN?' (+'+PEN+' s)':''),fmt(r.t)]);st.push(['Puntos de trucos',score.toLocaleString('es-ES')],['Velocidad máx.',Math.round(VMAX*3.6)+' km/h']);
+    st=rows.map((r,i)=>[(i+1)+'.º '+r.n+(r.me&&PEN?' (+'+PEN+' s)':''),fmt(r.t)]);st.push(['Dificultad',DIFFS.find(d=>d.id===diffId).n],['Puntos de trucos',score.toLocaleString('es-ES')],['Velocidad máx.',Math.round(VMAX*3.6)+' km/h']);
     if(!r.t||my<r.t){r.t=my;rec='¡Nuevo récord de tiempo!'}else rec='Récord: '+fmt(r.t)}
   else if(gtype==='libre'){$('#rt').textContent='Bajada completada';
     st=[['Tiempo',fmt(T)],['Desnivel',drop.toLocaleString('es-ES')+' m'],['Velocidad máx.',Math.round(VMAX*3.6)+' km/h'],['Puntos de trucos',score.toLocaleString('es-ES')]];
@@ -1155,11 +1195,13 @@ function renderMenu(){
       `<button class="zb" data-fm="1" aria-pressed="${!!freeStart&&!R.poi.some(p=>p.n===freeStart.n)}"><b>Mapa</b><span>${freeStart&&!R.poi.some(p=>p.n===freeStart.n)?esc(freeStart.n):'Elige cualquier punto'}</span></button></div>`}
   $('#sel').innerHTML=h;
   $('#gtw').style.display=mode==='free'||sport==='para'?'none':'block';
+  $('#dfw').style.display=mode==='free'||sport==='para'||gtype!=='carrera'?'none':'block';
+  $('#df').innerHTML=DIFFS.map(d=>`<button class="sb" data-d="${d.id}" aria-pressed="${d.id===diffId}" title="${esc(d.d)}">${d.n}</button>`).join('');
   $('#gt').innerHTML=GTYPES.map(g=>`<button class="sb" data-g="${g.id}" aria-pressed="${g.id===gtype}" title="${esc(g.d)}">${g.n}</button>`).join('');
   $('#ex').innerHTML=[[1.6,'Extremo ×1,6'],[1,'Real']].map(([v,n])=>`<button class="sb" data-x="${v}" aria-pressed="${v===EX}">${n}</button>`).join('');
   $('#ss').innerHTML=SPORTS.map(s=>`<button class="sb" data-s="${s.id}" aria-pressed="${s.id===sport}">${s.n}</button>`).join('');
   $('#go').textContent=mode==='free'?'Soltarse':sport==='para'?'Volar a '+(COURSE&&COURSE.dest||''):(gtype==='carrera'?'Correr':gtype==='crono'?'Contrarreloj':'Bajar')+' a '+(COURSE&&COURSE.dest||'');
-  const gd=GTYPES.find(g=>g.id===gtype);$('#mk').textContent=(mode!=='free'&&sport!=='para'?gd.n+': '+gd.d+'. ':'')+(sport==='para'?'Parapente: A/D virar, W acelerar, S frenar. Encadena térmicas, cruza los aros y aterriza en la diana.':'Teclado: A/D girar, W agacharse, S frenar. Mantén Espacio para cargar el salto y suéltalo. Shift o B: turbo, que se llena encadenando trucos. Cae sobre los railes para hacer grind. En el aire: A/D giros, W/S mortales, Espacio mantenido para grab.');
+  const gd=GTYPES.find(g=>g.id===gtype),dd=DIFFS.find(d=>d.id===diffId);$('#mk').textContent=(mode!=='free'&&sport!=='para'?gd.n+': '+gd.d+(gtype==='carrera'?' ('+dd.n.toLowerCase()+': '+dd.d.toLowerCase()+')':'')+'. ':'')+(sport==='para'?'Parapente: A/D virar, W acelerar, S frenar. Encadena térmicas, cruza los aros y aterriza en la diana.':'Teclado: A/D girar, W agacharse, S frenar. Mantén Espacio para cargar el salto y suéltalo. Shift o B: turbo, que se llena encadenando trucos. Cae sobre los railes para hacer grind. En el aire: A/D giros, W/S mortales, Espacio mantenido para grab.');
   $('#nt').textContent=mode==='pista'?'Pistas trazadas sobre el relieve real, desde la cota alta de cada estación hasta su base; el recorrido de cada pista es aproximado.':'Relieve real: Terrain Tiles de Mapzen en AWS, malla de unos 28 m. En modo Extremo las pendientes se multiplican por 1,6; la altitud del marcador sigue siendo la real.'}
 let busy=false;
 async function pick(fn){if(busy)return;busy=true;try{fn();await build();mkPlayer();reset();renderMenu()}finally{busy=false}}
@@ -1171,6 +1213,7 @@ $('#sel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(d.fr)pick(()=>{freeReg=d.fr;freeStart=null});
   else if(d.fs){freeStart=META.regions[freeReg].poi.filter(p=>p.t!=='pueblo')[+d.fs];reset();renderMenu()}
   else if(d.fm)openBig(p=>{freeStart=p;reset();renderMenu()})};
+$('#df').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;diffId=b.dataset.d;try{localStorage.setItem('pirineo-dif',diffId)}catch(e){}renderMenu()};
 $('#gt').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;pick(()=>{gtype=b.dataset.g})};
 $('#ex').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;pick(()=>{EX=+b.dataset.x})};
 $('#ss').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;pick(()=>{sport=b.dataset.s})};
