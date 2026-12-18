@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pirineo: descenso libre</title>
-<meta name="claude:search" content="Juego 3D de deportes de montaña al estilo Steep sobre el relieve real del Pirineo aragonés, con carreras contra rivales, contrarreloj entre banderillas, rampas, railes para grinds y obstáculos. Bajas en esquí, snowboard o parapente por las rutas clásicas del Aneto, Monte Perdido, Balaitús y Collarada, por pistas de Cerler, Formigal, Panticosa, Candanchú y Astún, o en freeride libre eligiendo cualquier punto del mapa. Estilo low-poly con nieve, bosques, pueblos de piedra y cielos de distintas horas.">
+<title>SNX Pirineo</title>
+<meta name="claude:search" content="SNX Pirineo: juego 3D de deportes de montaña al estilo Steep sobre el relieve real del Pirineo aragonés, con carreras contra rivales, contrarreloj entre banderillas, rampas, railes para grinds y obstáculos. Bajas en esquí, snowboard o parapente por las rutas clásicas del Aneto, Monte Perdido, Balaitús y Collarada, por pistas de Cerler, Formigal, Panticosa, Candanchú y Astún, o en freeride libre eligiendo cualquier punto del mapa. Estilo low-poly con nieve, bosques, pueblos de piedra y cielos de distintas horas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&family=Bungee&display=swap" rel="stylesheet">
 <style>
@@ -102,6 +102,12 @@ body.touch #mute{bottom:auto;top:234px}
 .card{max-width:500px;background:var(--glass);backdrop-filter:blur(10px);border-radius:20px;padding:24px 24px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .card h1{font:800 clamp(52px,9vw,84px)/.9 "Barlow Condensed";margin:0;letter-spacing:-.01em}
 .card h1 span{color:var(--y)}
+.card h1.logo{display:flex;flex-direction:column;align-items:flex-start;margin:4px 0 14px;transform:skew(-11deg) rotate(-3deg);transform-origin:left bottom;letter-spacing:0}
+.logo .snx{position:relative;font:400 clamp(84px,16vw,124px)/.82 Bungee,"Barlow Condensed",sans-serif;letter-spacing:-.03em;background:linear-gradient(180deg,#fff 0 28%,#fff3a8 40%,#f6c400 56%,#ff7a00 76%,#d52b1e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #0b1526;paint-order:stroke fill;filter:drop-shadow(5px 5px 0 #d52b1e) drop-shadow(9px 9px 0 #0b1526) drop-shadow(0 0 22px rgba(246,196,0,.5));animation:snxIn .7s cubic-bezier(.2,1.6,.4,1) both}
+.logo .snx::after{content:attr(data-t);position:absolute;inset:0;color:transparent;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.95) 48%,transparent 56%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:0;animation:snxShine 3.2s ease-in-out 1s infinite}
+.logo .pir{margin:8px 0 0 6px;font:800 clamp(22px,4.2vw,30px)/1 "Barlow Condensed",sans-serif;letter-spacing:.46em;color:#0b1526;background:linear-gradient(90deg,#f6c400,#ffd84a);padding:4px 6px 4px 14px;box-shadow:5px 5px 0 #d52b1e;animation:snxIn .7s .12s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes snxIn{from{opacity:0;transform:translateX(-30px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes snxShine{0%,60%{background-position:120% 0}100%{background-position:-120% 0}}
 .sub{margin:6px 0 14px;color:#dce6f2;font-size:17px}
 .card h2{font:600 15px/1 Barlow;color:var(--mut);margin:16px 0 8px}
 .tabs{display:flex;gap:6px;background:rgba(255,255,255,.07);border-radius:999px;padding:4px}
@@ -135,8 +141,7 @@ body.touch #mute{bottom:auto;top:234px}
 </style>
 <div id="menu" class="ov">
   <div class="card">
-    <h1 class="cond">PIRI<span>NEO</span></h1>
-    <div class="stripe"></div>
+    <h1 class="logo" aria-label="SNX Pirineo"><span class="snx" data-t="SNX">SNX</span><span class="pir">PIRINEO</span></h1>
     <p class="sub">Relieve real del Pirineo aragonés. Carreras, contrarreloj y bajadas libres por rutas de cumbre, pistas y freeride.</p>
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" data-m="ruta">Rutas clásicas</button>

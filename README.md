@@ -1,4 +1,4 @@
-# Pirineo: descenso libre
+# SNX Pirineo
 
 Juego 3D de deportes de montaña en el navegador, sobre el relieve real del Pirineo aragonés. Baja en esquí, snowboard o parapente por las rutas clásicas del Aneto, Monte Perdido, Balaitús y Collarada, por pistas de Cerler, Formigal, Panticosa, Candanchú y Astún, o en freeride libre desde cualquier punto del mapa.
 
