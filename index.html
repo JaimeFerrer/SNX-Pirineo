@@ -170,7 +170,7 @@ body.touch #mute{bottom:auto;top:234px}
 /* pausa */
 #mute{display:none!important}
 #pzb{position:absolute;top:234px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--glass);pointer-events:auto;display:grid;place-items:center}
-#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}#pzinv{margin-top:8px}
+#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
 .card.cols{display:flex;gap:22px;flex-wrap:wrap}.card.cols .mcol{flex:1 1 240px}
 /* joystick */
 #joy{position:absolute;left:0;bottom:0;width:44%;height:58%;pointer-events:auto;touch-action:none;display:none}
@@ -277,7 +277,7 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #t
     <div class="mcol">
       <h2>Sonido</h2><div class="ss" id="pzsnd"><button class="sb" data-snd="1">Activado</button><button class="sb" data-snd="0">Desactivado</button></div>
       <div id="pzc"><h2>Controles</h2><div class="ss" id="pzctl"><button class="sb" data-c="joy">Joystick</button><button class="sb" data-c="arr">Flechas</button><button class="sb" data-c="tilt">Inclinación</button><button class="sb" data-c="tap">Toque</button></div>
-        <p class="note" id="pzn"></p><button class="sb" id="pzinv" hidden>Invertir inclinación</button></div>
+        <p class="note" id="pzn"></p></div>
       <p class="keys2" id="pzk"></p>
     </div>
   </div>
@@ -1393,13 +1393,11 @@ function renderPause(){$('#pzs').textContent=COURSE?(COURSE.kind==='free'?COURSE
   document.querySelectorAll('#pzsnd [data-snd]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.snd==='1')!==muted)));
   $('#pzc').hidden=!TOUCH;document.querySelectorAll('#pzctl [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===CTL)));
   $('#pzn').textContent=(CTL==='joy'?'Joystick a la izquierda: gira de lado a lado, empuja arriba para agacharte y abajo para frenar.':CTL==='arr'?'Flechas para girar a la izquierda; agacharse, frenar, turbo y salto a la derecha.':CTL==='tap'?'Toca la mitad izquierda de la pantalla para girar a la izquierda y la derecha para girar a la derecha.':(tiltMsg||'Inclina el móvil como un volante para girar. La posición en la que lo tengas al reanudar es el centro.'))+' En el aire, desliza el dedo hacia un lado para girar sobre ti mismo, o arriba y abajo para dar mortales.';
-  $('#pzinv').hidden=CTL!=='tilt';$('#pzinv').setAttribute('aria-pressed',String(tiltInv));
   $('#pzk').textContent=TOUCH?'':'Teclado: A/D girar, W agacharse, S frenar, Espacio saltar, Shift turbo. P o Esc: pausa.'}
 $('#pzb').onclick=pauseGame;$('#pzr').onclick=resumeGame;
 $('#pzm').textContent='Volver al menú';$('#pzm').onclick=()=>{$('#pz').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}showMenu()};
 $('#pzsnd').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;muted=b.dataset.snd==='0';$('#mute').textContent='Sonido: '+(muted?'no':'sí');renderPause()};
 $('#pzctl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCtl(b.dataset.c)};
-$('#pzinv').onclick=()=>{tiltInv=!tiltInv;try{localStorage.setItem('pirineo-tinv',tiltInv?'1':'0')}catch(_){}renderPause()};
 /* ---------- carreras online: WebRTC entre los móviles con PeerJS ----------
    Quien crea la partida hace de anfitrión: los demás se conectan a él con el código y él reenvía a todos la posición de cada uno.
    El servidor público de PeerJS solo sirve para que los móviles se encuentren; la carrera va directa entre ellos. */
@@ -1514,7 +1512,7 @@ $('#olch').onclick=e=>{const b=e.target.closest('[data-ch]');if(!b)return;charId
 $('#olsp').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;olSp=b.dataset.sp;olSave();renderOl();olMe()};
 function olMe(){if(!NET.on)return;if(NET.host){Object.assign(NET.players.get(NET.myId),meInfo());hostBcastLobby()}else netSend(Object.assign({t:'me'},meInfo()))}
 /* ---------- esquemas de control táctil: joystick (por defecto), flechas o inclinación ---------- */
-let CTL='joy',tiltInv=false,tiltMsg='',tiltL=false,tilt0=null;try{CTL=localStorage.getItem('pirineo-ctl')||'joy';tiltInv=localStorage.getItem('pirineo-tinv')==='1'}catch(_){}
+let CTL='joy',tiltMsg='',tiltL=false,tilt0=null;try{CTL=localStorage.getItem('pirineo-ctl')||'joy';localStorage.removeItem('pirineo-tinv')}catch(_){}
 if(!['joy','arr','tilt','tap'].includes(CTL))CTL='joy';
 function setCtl(c){CTL=c;try{localStorage.setItem('pirineo-ctl',c)}catch(_){}document.body.classList.remove('ctl-joy','ctl-arr','ctl-tilt','ctl-tap');TP.clear();document.body.classList.add('ctl-'+c);key.ax=0;key.l=key.r=key.u=key.d=0;tilt0=null;if(c==='tilt')tiltOn();if(c==='joy')jHome();renderPause()}
 function tiltOn(){tiltMsg='';const D=window.DeviceMotionEvent;
@@ -1524,7 +1522,7 @@ function tiltOn(){tiltMsg='';const D=window.DeviceMotionEvent;
 function onTilt(e){if(CTL!=='tilt')return;const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;
   const ang=screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:(window.orientation||0);
   // componente lateral de la gravedad en la pantalla, como un volante (+ = izquierda)
-  let sx=ang===90?-g.y:(ang===270||ang===-90)?g.y:g.x;if(IOS)sx=-sx;if(tiltInv)sx=-sx;
+  let sx=ang===90?-g.y:(ang===270||ang===-90)?g.y:g.x;if(IOS)sx=-sx;
   if(state!=='play'&&state!=='count'&&state!=='heli'){tilt0=null;return}if(tilt0===null)tilt0=sx;
   let v=(sx-tilt0)/4.2;v=Math.abs(v)<.07?0:v-Math.sign(v)*.07;key.ax+=(Math.max(-1,Math.min(1,v))-key.ax)*.45}
 // toque: la mitad izquierda de la pantalla gira a la izquierda y la derecha, a la derecha
