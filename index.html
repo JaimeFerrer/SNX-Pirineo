@@ -2,7 +2,15 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1526">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SNX Pirineo">
 <title>SNX Pirineo</title>
 <meta name="claude:search" content="SNX Pirineo: juego 3D de deportes de montaña al estilo Steep sobre el relieve real del Pirineo aragonés, con carreras contra rivales, contrarreloj entre banderillas, lomas y cambios de rasante para saltar, railes para grinds y obstáculos. Bajas en esquí, snowboard o parapente por las rutas clásicas del Aneto, Monte Perdido, Balaitús y Collarada, por pistas de Cerler, Formigal, Panticosa, Candanchú y Astún, o en freeride libre eligiendo cualquier punto del mapa. Estilo low-poly con nieve, bosques, pueblos de piedra y cielos de distintas horas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,6 +78,7 @@ body.touch #keys{display:none}
 body.touch #mute{bottom:auto;top:234px}
 @media(max-width:600px){#nav{top:auto;bottom:96px;font-size:15px}.hp{min-width:150px;padding:10px 12px}.hp .spd{font-size:38px}#map{width:96px;height:156px}body.touch #mute{top:180px}}
 </style>
+<div id="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="8" width="40" height="84" rx="7" fill="none" stroke="#f6c400" stroke-width="5"/><circle cx="50" cy="82" r="3.5" fill="#f6c400"/></svg><div>Gira el móvil<small>SNX Pirineo se juega en horizontal</small></div></div>
 <div id="vig"></div><div id="spd"></div>
 <div id="hud">
   <div class="hp">
@@ -138,9 +147,37 @@ body.touch #mute{bottom:auto;top:234px}
 .bt{display:flex;gap:10px}.bt .go{flex:1}
 .bt .alt{background:rgba(255,255,255,.12);color:#fff}
 @media(max-width:600px){.card{padding:18px}.ov{padding:10px}.zb b{font-size:19px}}
+#inst{margin-top:12px}#inst .sb{width:100%}
+/* aviso para girar el móvil */
+#rot{position:fixed;inset:0;z-index:50;display:none;place-items:center;align-content:center;gap:18px;background:linear-gradient(#1d4f9c,#0b1526);text-align:center;padding:24px;font:700 24px/1.2 "Barlow Condensed",Barlow,sans-serif}
+#rot svg{width:110px;height:110px;animation:rotp 2.2s ease-in-out infinite}
+#rot small{display:block;font:400 15px Barlow,sans-serif;color:var(--mut);margin-top:8px}
+@keyframes rotp{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){body.touch #rot{display:grid}}
+/* móvil en horizontal: todo más compacto y respetando la muesca */
+@media (max-height:520px) and (orientation:landscape){
+  .ov{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+  #menu .card{max-width:none;display:flex;gap:18px;padding:12px 16px 14px;align-items:flex-start}
+  #menu .mcol{flex:1 1 0}
+  .card h1.logo{margin:0 0 8px}.logo .snx{font-size:52px;-webkit-text-stroke:2px #0b1526}.logo .pir{font-size:15px;margin-top:4px}
+  .card h2{margin:10px 0 6px}.zb{padding:7px 10px}.zb b{font-size:18px}.sb{padding:8px 12px;min-height:40px}.tabs button{min-height:40px;padding:6px}
+  .go{margin-top:12px;padding:10px;font-size:22px;min-height:48px}.keys2{font-size:12px;margin-top:8px}.note{font-size:11px}
+  .res .card{margin:0 auto;padding:14px 18px}.st{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.st b{font-size:22px}.st div{padding:6px 10px}
+  .hp{top:8px;left:max(8px,env(safe-area-inset-left));padding:7px 11px;min-width:0;border-radius:12px}
+  .hp .z{font-size:12px}.hp .spd{font-size:32px}.hp .spd small{font-size:13px}.hp .row{font-size:12px;gap:10px}.hp .row b{font-size:15px}#cmb{font-size:16px}
+  #map{top:8px;right:max(8px,env(safe-area-inset-right));width:88px;height:142px}
+  #nav{top:8px;font-size:14px;padding:3px 12px 3px 4px}#nav svg{width:32px;height:32px}
+  #rank{left:auto;bottom:auto;top:6px;right:calc(max(8px,env(safe-area-inset-right)) + 104px)}#rank b{font-size:64px}#rank span{font-size:22px}
+  body.touch #rank{bottom:auto}
+  body.touch #mute{top:158px;bottom:auto;right:max(8px,env(safe-area-inset-right));padding:5px 12px;min-height:34px;font-size:13px}
+  #mapb{top:8px;padding:6px 14px;min-height:36px;font-size:14px}
+  #tc{bottom:10px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}#tc button{width:58px;height:58px}
+  #msg{bottom:80px;font-size:13px}#pop{top:20%}#pop .t{font-size:30px}#pop .p{font-size:20px}
+}
 </style>
 <div id="menu" class="ov">
   <div class="card">
+    <div class="mcol">
     <h1 class="logo" aria-label="SNX Pirineo"><span class="snx" data-t="SNX">SNX</span><span class="pir">PIRINEO</span></h1>
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" data-m="ruta">Rutas clásicas</button>
@@ -148,6 +185,7 @@ body.touch #mute{bottom:auto;top:234px}
       <button role="tab" data-m="free">Freeride</button>
     </div>
     <div id="sel"></div>
+    </div><div class="mcol">
     <h2>Deporte</h2>
     <div id="ss" class="ss"></div>
     <div id="gtw"><h2>Tipo de juego</h2><div id="gt" class="ss"></div></div>
@@ -157,6 +195,8 @@ body.touch #mute{bottom:auto;top:234px}
     <button id="go" class="go">Bajar</button>
     <p class="keys2" id="mk"></p>
     <p class="note" id="nt"></p>
+    <div id="inst" hidden><button id="instb" class="sb">Instalar en el móvil</button><p class="note" id="insti"></p></div>
+    </div>
   </div>
 </div>
 <div id="res" class="ov res">
@@ -993,7 +1033,7 @@ function upHeli(dt){const h=HELI;if(!h)return;h.t+=dt;const k=Math.min(1,h.t/HD[
     if(h.ph===3){P.x=h.st.x;P.z=h.st.z;patch(P.x,P.z);cam.position.set(h.st.x-h.ux*200,H(h.st.x,h.st.z)+120,h.st.z-h.uz*200);setTimeout(()=>$('#fade').style.opacity=0,150);msg('Llegando al punto elegido',2.5)}
     else if(h.ph===5){HELI=null;startRun();HELI=h;heliM.visible=true;heliSound(true);PL.root.visible=true}
     else if(h.ph===6){HELI=null;heliM.visible=false;heliSound(false)}}}
-function startRun(){initAudio();$('#spd').style.opacity=0;$('#menu').classList.remove('on');$('#res').classList.remove('on');$('#hud').style.display='block';
+function startRun(){initAudio();goLandscape();$('#spd').style.opacity=0;$('#menu').classList.remove('on');$('#res').classList.remove('on');$('#hud').style.display='block';
   reset();state='count';cdT=3.2;$('#hz').textContent=COURSE.name+' · '+SPORTS.find(s=>s.id===sport).n;
   $('#hgl').textContent=COURSE.kind==='free'||gtype==='libre'&&sport!=='para'?'Recorrido':sport==='para'?'Aros':gtype==='carrera'?'Posición':'Banderillas';$('#nav').style.display=COURSE.path?'flex':'none';$('#mapb').style.display=COURSE.kind==='free'?'block':'none';
   $('#keys').textContent=(sport==='para'?'A/D o ←/→ virar · W acelerar · S frenar · busca las columnas de térmica':'A/D girar · W agacharse · S frenar · mantén Espacio para cargar el salto y suelta · Shift o B turbo (se llena con trucos) · cae sobre los railes para grind · en el aire: A/D giros, W/S mortales, Espacio grab')+' · R reiniciar'+(COURSE.kind==='free'?' · M mapa':'')+' · Esc menú';
@@ -1232,6 +1272,18 @@ addEventListener('keydown',e=>{if(KM[e.code]){key[KM[e.code]]=1;if(state!=='menu
 addEventListener('keyup',e=>{if(KM[e.code])key[KM[e.code]]=0;if(e.code==='Space'){key.jh=0;key.jr=1}if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyB')key.b=0});
 addEventListener('blur',()=>{for(const k in key)key[k]=0});
 if('ontouchstart' in window||navigator.maxTouchPoints>0)document.body.classList.add('touch');
+/* ---------- app instalable y en horizontal ---------- */
+const TOUCH=document.body.classList.contains('touch'),STANDALONE=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone===true;
+const PORTRAIT=()=>TOUCH&&innerHeight>innerWidth;
+// en el móvil, al empezar a jugar: pantalla completa y bloqueo en horizontal donde el navegador lo permite (Android)
+function goLandscape(){if(!TOUCH)return;const d=document.documentElement,fs=document.fullscreenElement||document.webkitFullscreenElement,lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}};
+  if(STANDALONE||fs){lock();return}const rq=d.requestFullscreen||d.webkitRequestFullscreen;if(rq)try{const p=rq.call(d,{navigationUI:'hide'});p&&p.then?p.then(lock,()=>{}):lock()}catch(_){}}
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst').hidden=false;$('#instb').hidden=false;$('#insti').textContent='Se abre a pantalla completa y en horizontal, como una app.'});
+$('#instb').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('#inst').hidden=true};
+addEventListener('appinstalled',()=>{$('#inst').hidden=true});
+// iPhone y iPad no tienen botón de instalar: se explica cómo hacerlo desde Safari
+if(!STANDALONE&&/iPhone|iPad|iPod/.test(navigator.userAgent)||(!STANDALONE&&navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){$('#inst').hidden=false;$('#instb').hidden=true;$('#insti').textContent='Para instalarlo: en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».'}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.querySelectorAll('#tc button').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='j'){key.j=1;key.jh=1}else key[k]=1;b.setPointerCapture(e.pointerId)});
   const up=()=>{if(k==='j'){key.jh=0;key.jr=1}else key[k]=0};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)});
@@ -1241,6 +1293,7 @@ const clock=new THREE.Clock();let tt=0;
 function loop(){
   requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);tt+=dt;
   if(state==='loading'||!RG){ren.render(scene,cam);return}
+  if(PORTRAIT()&&(state==='play'||state==='count'||state==='heli')){for(const k in key)key[k]=0;return}
   if(state==='count'){cdT-=dt;const n=Math.ceil(cdT-.2);$('#cd').textContent=cdT>.2?(n>0?n:'¡Vamos!'):'¡Vamos!';if(cdT<=0){state='play';$('#cd').textContent=''}updCam(dt,false)}
   else if(state==='play'){T+=dt;sport==='para'?upPara(dt):upSki(dt);if(COURSE.path)track();RIV.forEach(r=>upRiv(r,dt));VMAX=Math.max(VMAX,sport==='para'?P.sp:Math.hypot(P.vx,P.vz));updCam(dt,false)}
   else if(state==='fin'){if(sport!=='para'){key.d=1;key.u=key.l=key.r=key.b=0;upSki(dt)}RIV.forEach(r=>upRiv(r,dt));updCam(dt,false)}
