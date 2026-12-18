@@ -23,12 +23,14 @@
    LAYOUT: full-bleed canvas, HUD in corners, menu as a left card that stacks on phones */
 :root{--ink:#fff;--glass:rgba(11,21,38,.76);--y:#f6c400;--r:#d52b1e;--mut:#b9c6d8}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1526;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{margin:0;height:var(--app-h,100%);overflow:hidden;background:#0b1526;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .cond{font-family:"Barlow Condensed",Barlow,sans-serif}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* toda la pantalla, también la franja de abajo en el iPhone */
+canvas#c,#load,#hud,.ov,#rot,#vig,#spd,#big{bottom:auto!important;height:var(--app-h,100%)!important}
 </style>
 </head>
 <body>
@@ -171,7 +173,7 @@ body.touch #mute{bottom:auto;top:234px}
   body.touch #rank{bottom:auto}
   body.touch #mute{top:158px;bottom:auto;right:max(8px,env(safe-area-inset-right));padding:5px 12px;min-height:34px;font-size:13px}
   #mapb{top:8px;padding:6px 14px;min-height:36px;font-size:14px}
-  #tc{bottom:10px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}#tc button{width:58px;height:58px}
+  #tc{bottom:max(10px,env(safe-area-inset-bottom));padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}#tc button{width:58px;height:58px}
   #msg{bottom:80px;font-size:13px}#pop{top:20%}#pop .t{font-size:30px}#pop .p{font-size:20px}
 }
 </style>
@@ -345,8 +347,11 @@ gl_FragColor=vec4(c,1.);
 function cloudTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let i=0;i<34;i++){const px=40+Math.random()*176,py=110+Math.random()*60-Math.abs(px-128)*.25,r=26+Math.random()*44,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,TAU);x.fill()}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
 const CLOUDS=new THREE.Group();scene.add(CLOUDS);{const ct=cloudTex();for(let i=0;i<18;i++){const m=new THREE.SpriteMaterial({map:ct,fog:false,depthWrite:false,transparent:true,opacity:.85}),s=new THREE.Sprite(m),a=i/18*TAU+Math.random()*.3,r=9000+Math.random()*9000;s.position.set(Math.sin(a)*r,2600+Math.random()*2400,Math.cos(a)*r);const w=4000+Math.random()*5000;s.scale.set(w,w*.45,1);s.renderOrder=-1;CLOUDS.add(s)}}
 const sunDir=new THREE.Vector3();
-function resize(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+// en el iPhone, la app instalada en horizontal recibe menos altura que la pantalla y deja una franja vacía abajo: se usa la altura real
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+function appH(){let h=innerHeight;if(IOS&&(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)){const sc=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);if(sc>h)h=sc}return h}
+function resize(){const w=innerWidth,h=appH();document.documentElement.style.setProperty('--app-h',h+'px');ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>{setTimeout(resize,250);setTimeout(resize,700)});resize();
 const LM=(c,o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.78,metalness:0},o));m.color=o.vertexColors?new THREE.Color(1,1,1):LIN(c);if(o.emissive!==undefined)m.emissive=LIN(o.emissive);return m};
 // textura de nieve: mapa de normales procedural para el relieve cercano
 const snowN=(()=>{const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),h=new Float32Array(N*N);
