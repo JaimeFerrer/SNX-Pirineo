@@ -91,7 +91,7 @@ body.touch #mute{bottom:auto;top:234px}
     <div class="row"><span>Tiempo</span><b id="ht">0:00.0</b></div>
     <div class="row"><span>Puntos</span><b id="hp">0</b></div>
     <div class="row"><span id="hgl">Puertas</span><b id="hg">0/0</b></div>
-    <div class="row" style="margin-top:6px"><span>Turbo</span><b id="bstp">0 %</b></div><div class="bst"><i id="bst"></i></div><div id="cmb" class="cond"></div>
+    <div class="row" style="margin-top:6px"><span id="bstl">Turbo</span><b id="bstp">0 %</b></div><div class="bst"><i id="bst"></i></div><div id="cmb" class="cond"></div>
   </div>
   <canvas id="map" width="260" height="420"></canvas>
   <div id="rank" aria-live="polite"><b id="rkn">1</b><span><i style="font-style:normal">º</i><em id="rkt">/5</em></span></div>
@@ -198,7 +198,7 @@ h1.logo.sm{margin:0 0 6px 4px;flex:none}h1.logo.sm .snx{font-size:58px;-webkit-t
 /* pausa */
 #mute{display:none!important}
 #pzb{position:absolute;top:234px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--glass);pointer-events:auto;display:grid;place-items:center}
-#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+#musb{margin-top:8px;width:100%}#pzmus .sb{min-width:0;flex:1 1 auto;padding-left:10px;padding-right:10px}#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
 .card.cols{display:flex;gap:22px;flex-wrap:wrap}.card.cols .mcol{flex:1 1 240px}
 /* joystick */
 #joy{position:absolute;left:0;bottom:0;width:44%;height:58%;pointer-events:auto;touch-action:none;display:none}
@@ -239,7 +239,7 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #t
   body.touch #mute{top:158px;bottom:auto;right:max(8px,env(safe-area-inset-right));padding:5px 12px;min-height:34px;font-size:13px}
   #pzb{top:158px;right:max(8px,env(safe-area-inset-right));width:44px;height:44px}
   #joy .base{width:116px;height:116px;margin:-58px 0 0 -58px}#joy .knob{width:54px;height:54px;margin:-27px 0 0 -27px}
-  #pz .card{margin:0 auto}#pz .go{margin-top:8px}
+  #pz .card{margin:0 auto}#pz .go{margin-top:8px}#pzmus{flex-wrap:nowrap}#pzmus .sb{font-size:14px;padding:6px 8px;min-height:38px}#pzmn{margin-top:6px}
   #ol .card{margin:0 auto}#ol .go{margin-top:8px;min-height:44px;padding:8px;font-size:20px}.olcode{font-size:34px}#ol .sub{display:none}.chs{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.chs button{min-height:40px;padding:4px 0;font-size:11px}.chs i{width:22px;height:22px}
   #mapb{top:8px;padding:6px 14px;min-height:36px;font-size:14px}
   #tc{bottom:max(10px,env(safe-area-inset-bottom));padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}#tc button{width:58px;height:58px}
@@ -316,6 +316,8 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #t
       <p class="sub" id="pzs"></p>
       <button class="go" id="pzr">Reanudar</button>
       <button class="go alt" id="pzm">Volver al menú</button>
+      <h2>Música</h2><div class="ss" id="pzmus"><button class="sb" data-mu="rock">Rock</button><button class="sb" data-mu="mine">Mis canciones</button><button class="sb" data-mu="off">Apagada</button></div>
+      <p class="note" id="pzmn"></p><button class="sb" id="musb" hidden>Elegir canciones</button><input type="file" id="musf" accept="audio/*" multiple hidden>
     </div>
     <div class="mcol">
       <h2>Sonido</h2><div class="ss" id="pzsnd"><button class="sb" data-snd="1">Activado</button><button class="sb" data-snd="0">Desactivado</button></div>
@@ -347,7 +349,7 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #t
 </style>
 <div id="fade"></div>
 <div id="big" role="dialog" aria-label="Mapa de la zona">
-  <header><div><h3 class="cond" id="bigt">Elige punto de salida</h3><p>Toca o haz clic en el mapa para soltarte ahí. Los picos y estaciones están marcados.</p></div><button class="x" id="bigx">Cerrar</button></header>
+  <header><div><h3 class="cond" id="bigt">Elige punto de salida</h3><p id="bigp">Toca o haz clic en el mapa para soltarte ahí. Los picos y estaciones están marcados.</p></div><button class="x" id="bigx">Cerrar</button></header>
   <canvas id="bigc"></canvas>
 </div>
 <div id="load" class="cond">Cargando la montaña…<small id="lp">Relieve real · Terrain Tiles</small></div>
@@ -379,6 +381,8 @@ function hs(i,j){let h=(Math.imul(i,374761393)+Math.imul(j,668265263)+1442695041
 function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y);let fx=x-xi,fy=y-yi;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const a=hs(xi,yi),b=hs(xi+1,yi),c=hs(xi,yi+1),d=hs(xi+1,yi+1);return(a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy)*2-1}
 function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+// cuánta nieve hay en un punto (0 a 1), con la misma cota de nieve que pinta el terreno
+const snowAt=(x,z)=>{const line=1350+vn(x*.004,z*.004)*180;return sm(line-120,line+80,Hr(x,z))};
 const wrap=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 
 /* ---------- relieve real ---------- */
@@ -789,10 +793,18 @@ function village(p,Rn,VM,sign){
   // cartel con el nombre a la entrada
   for(let k=0;k<12;k++){const a=base+Math.PI+k*.5,x=cx+Math.cos(a)*(PR+3),z=cz+Math.sin(a)*(PR+3);if(clear(x,z,2.5)){sign(x,z,p.n,a+Math.PI/2);break}}
   BUILT.push({x:cx,z:cz,r:Math.min(320,maxd)})}
+// térmica: columna de aire caliente marcada con anillos y un cúmulo encima
+let WIND={x:0,z:1,s:6};
+function mkTherm(x,z,r,lift){const y=H(x,z),top=y+520+Math.random()*260,th={x,z,y,r,top,lift,rs:[]};
+  const cyl=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.25,top-y,24,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.045,side:THREE.DoubleSide,depthWrite:false}));cyl.position.set(x,(y+top)/2,z);world.add(cyl);
+  for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.TorusGeometry(r*.95,.45,4,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32}));m.rotation.x=Math.PI/2;world.add(m);th.rs.push(m)}
+  const cm=LM(0xffffff,{roughness:1,emissive:0x8090a0}),cu=new THREE.Group();for(let k=0;k<7;k++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(r*(.55+Math.random()*.45),1),cm);b.position.set((Math.random()*2-1)*r*1.1,Math.random()*r*.5,(Math.random()*2-1)*r*1.1);b.scale.y=.6;cu.add(b)}
+  cu.position.set(x,top+r*.4,z);world.add(cu);THERM.push(th)}
 async function build(){
   COURSE=courseFor();if(COURSE.path)COURSE.fin=Math.max(COURSE.path.len*.8,COURSE.path.len-140);await loadRegion(COURSE.reg);applyEx();GR=null;if(COURSE.path)grade(COURSE.path,COURSE.tw);
   disposeWorld();world=new THREE.Group();scene.add(world);world.add(buildFar());
   mood=COURSE.mood;const Rn=mul(COURSE.id.length*977+7);
+  {const wa=Math.random()*TAU;WIND={x:Math.sin(wa),z:Math.cos(wa),s:5+Math.random()*3}}
   KICK=[];KG=new Map();OBS=[];OGRID=new Map();LIFTS=[];RAILS=[];OBJ=[];RIV=[];GATES=[];RINGS=[];THERM=[];BUILT=[];CGRID=new Map();LINES=[];TARGET=null;
   // cielo
   skyU.top.value.copy(LIN(mood.top));skyU.mid.value.copy(LIN(mood.mid));skyU.hor.value.copy(LIN(mood.hor));skyU.sunC.value.copy(LIN(mood.sun));skyU.glow.value=mood.snow>=1?.15:1;
@@ -917,13 +929,14 @@ async function build(){
       const y0=H(P0[0].x,P0[0].z)+20,tg=new THREE.TorusGeometry(9,.7,8,28),n=Math.max(6,Math.round(P0.len/700));
       for(let i=1;i<=n;i++){const s=P0.len*i/(n+1),a=at(P0,s),o=(Rn()*2-1)*50,x=a.x+a.dz*o,z=a.z-a.dx*o,gy=Hr(x,z),y=Math.max(gy+35,y0-s/9.5+60*(s/P0.len));
         const m=new THREE.Mesh(tg,LM(0xf6c400,{emissive:0x332200}));m.position.set(x,y,z);m.rotation.y=Math.atan2(a.dx,a.dz);world.add(m);RINGS.push({x,y,z,m,ok:false})}
-      for(let i=0;i<Math.max(4,Math.round(P0.len/1200));i++){const s=P0.len*(i+.6)/(Math.max(4,Math.round(P0.len/1200))+.5),a=at(P0,s),x=a.x+(Rn()*2-1)*80,z=a.z+(Rn()*2-1)*80,y=Hr(x,z);const th={x,z,y,r:40,top:y+600,lift:5.2,rs:[]};
-        const cyl=new THREE.Mesh(new THREE.CylinderGeometry(40,40,600,24,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false}));cyl.position.set(x,y+300,z);world.add(cyl);
-        for(let k=0;k<4;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(38,.4,4,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));r.rotation.x=Math.PI/2;world.add(r);th.rs.push(r)}THERM.push(th)}
+      const nT=Math.max(6,Math.round(P0.len/750));for(let i=0;i<nT;i++){const sT=P0.len*(i+.55)/(nT+.4),a=at(P0,sT),o=(Rn()*2-1)*140;mkTherm(a.x+a.dz*o,a.z-a.dx*o,48+Rn()*30,3.6+Rn()*2.4)}
       const e=P0[P0.length-1];TARGET={x:e.x,z:e.z};const ty=H(e.x,e.z);
       const ring=new THREE.Mesh(new THREE.TorusGeometry(20,.6,4,48),LM(0xf6c400));ring.rotation.x=Math.PI/2;ring.position.set(e.x,ty+.6,e.z);world.add(ring);
       for(const a of[.785,-.785]){const b=new THREE.Mesh(new THREE.BoxGeometry(24,.2,2),LM(0xd52b1e));b.rotation.y=a;b.position.set(e.x,ty+.5,e.z);world.add(b)}}
   }
+  // parapente libre: térmicas repartidas por las laderas soleadas de la zona
+  if(!COURSE.path&&sport==='para'){const s0=startPoint();for(let i=0,k=0;i<36&&k<400;k++){const a=Rn()*TAU,r=300+Rn()*7000,x=s0.x+Math.cos(a)*r,z=s0.z+Math.sin(a)*r;
+      if(Math.abs(x)>RG.hx-600||Math.abs(z)>RG.hz-600||Hr(x,z)<1500)continue;mkTherm(x,z,50+Rn()*35,3.4+Rn()*2.6);i++}}
   // pueblos, refugios y cumbres de la región (después del recorrido para no tapar la pista)
   const wood=LM(0x5b4632),metal=LM(0x8a8f96),VM=vMats();
   const sign=(x,z,t,ry)=>{const y=H(x,z),tx=txtTex(t,560,96,'#5b4632','#ffffff',56),r=ry===undefined?Rn()*TAU:ry;for(const k of[0,Math.PI]){const s=new THREE.Mesh(new THREE.PlaneGeometry(10,1.7),new THREE.MeshLambertMaterial({map:tx}));s.position.set(x+Math.sin(r+k)*.06,y+2.3,z+Math.cos(r+k)*.06);s.rotation.y=r+k;world.add(s)}
@@ -1148,10 +1161,14 @@ function heliSound(on){if(!AC)return;if(on&&!heliS){const b=AC.createBuffer(1,AC
     const out=AC.createGain();out.gain.value=0;src.connect(lp);lp.connect(am);am.connect(out);out.connect(AC.destination);src.start();lfo.start();heliS={src,lfo,out}}
   else if(!on&&heliS){try{heliS.src.stop();heliS.lfo.stop()}catch(e){}heliS=null}}
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-function startHeli(){initAudio();if(!heliM){heliM=mkHeli();scene.add(heliM)}heliM.visible=true;$('#mapb').style.display='none';
+// freeride: donde se acaba la nieve se acaba la bajada y te recoge el helicóptero
+function snowEdge(dt){if(!P.ground||HELI)return;const sn=snowAt(P.x,P.z);P.ns=sn<.35?(P.ns||0)+dt:0;
+  if(sn<.7&&sn>=.35&&msgT<=0)msg('Se acaba la nieve: la bajada termina más abajo',1.2);
+  if(P.ns>.3){P.finY=P.y;key.l=key.r=key.u=key.b=0;pop('Fin de la nieve',(DIST/1000).toFixed(1).replace('.',',')+' km');startHeli(true)}}
+function startHeli(end){initAudio();if(!heliM){heliM=mkHeli();scene.add(heliM)}heliM.visible=true;$('#mapb').style.display='none';
   const st=startPoint(),dx=st.x-P.x,dz=st.z-P.z,dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl,gy=sport==='para'?P.y:H(P.x,P.z);
   HELI={ph:0,t:0,ux,uz,st,p0:{x:P.x,y:gy,z:P.z},from:new THREE.Vector3(P.x-ux*260+uz*60,gy+110,P.z-uz*260-ux*60),hp:new THREE.Vector3(),yaw:Math.atan2(ux,uz),hang:0,cam:Math.atan2(-uz,ux)};
-  P.vx=P.vz=P.vy=0;state='heli';heliSound(true);msg('Helicóptero en camino…',3)}
+  P.vx=P.vz=P.vy=0;HELI.end=!!end;state='heli';heliSound(true);msg(end?'Fin de la bajada: el helicóptero viene a recogerte':'Helicóptero en camino…',3)}
 // fases: 0 llega, 1 sube al esquiador, 2 se va hacia el destino (fundido), 3 llega al destino, 4 baja al esquiador, 5 se marcha
 const HD=[3.4,1.8,2.8,3.4,1.8,3.5];
 function upHeli(dt){const h=HELI;if(!h)return;h.t+=dt;const k=Math.min(1,h.t/HD[h.ph]),e=ease(k),U=heliM.userData,hp=h.hp;let pitch=0,ropeL=0;
@@ -1173,13 +1190,14 @@ function upHeli(dt){const h=HELI;if(!h)return;h.t+=dt;const k=Math.min(1,h.t/HD[
     v3.set(fx+Math.cos(h.cam)*dist,fy+6,fz+Math.sin(h.cam)*dist);v3.y=Math.max(v3.y,H(v3.x,v3.z)+4);cam.position.lerp(v3,1-Math.exp(-3*dt));cam.lookAt(fx,fy,fz);
     if(cam.fov!==62){cam.fov=62;cam.updateProjectionMatrix()}}
   if(k>=1){h.t=0;h.ph++;
+    if(h.ph===3&&h.end){HELI=null;heliM.visible=false;heliSound(false);PL.root.visible=true;P.done=true;state='fin';showRes();setTimeout(()=>$('#fade').style.opacity=0,200);return}
     if(h.ph===3){P.x=h.st.x;P.z=h.st.z;patch(P.x,P.z);cam.position.set(h.st.x-h.ux*200,H(h.st.x,h.st.z)+120,h.st.z-h.uz*200);setTimeout(()=>$('#fade').style.opacity=0,150);msg('Llegando al punto elegido',2.5)}
     else if(h.ph===5){HELI=null;startRun();HELI=h;heliM.visible=true;heliSound(true);PL.root.visible=true}
     else if(h.ph===6){HELI=null;heliM.visible=false;heliSound(false)}}}
 function startRun(){initAudio();goLandscape();if(TOUCH&&CTL==='tilt')tiltOn();$('#pz').classList.remove('on');tilt0=null;jEnd();$('#spd').style.opacity=0;$('#menu').classList.remove('on');$('#res').classList.remove('on');$('#hud').style.display='block';
   reset();state='count';cdT=3.2;$('#hz').textContent=COURSE.name+' · '+SPORTS.find(s=>s.id===sport).n;
   $('#hgl').textContent=COURSE.kind==='free'||gtype==='libre'&&sport!=='para'?'Recorrido':sport==='para'?'Aros':gtype==='carrera'?'Posición':'Banderillas';$('#nav').style.display=COURSE.path?'flex':'none';$('#mapb').style.display=COURSE.kind==='free'?'block':'none';
-  $('#keys').textContent=(sport==='para'?'A/D o ←/→ virar · W acelerar · S frenar · busca las columnas de térmica':'A/D girar · W agacharse · S frenar · mantén Espacio para cargar el salto y suelta · Shift o B turbo (se llena con trucos) · cae sobre los railes para grind · en el aire: A/D giros, W/S mortales, Espacio grab')+' · R reiniciar'+(COURSE.kind==='free'?' · M mapa':'')+' · P o Esc pausa';
+  $('#keys').textContent=(sport==='para'?'A/D o ←/→ virar · W o ↑ subir (gastas velocidad) · S o ↓ picar (ganas velocidad) · sube en las térmicas y en las laderas que dan al viento':'A/D girar · W agacharse · S frenar · mantén Espacio para cargar el salto y suelta · Shift o B turbo (se llena con trucos) · cae sobre los railes para grind · en el aire: A/D giros, W/S mortales, Espacio grab')+' · R reiniciar'+(COURSE.kind==='free'?' · M mapa':'')+' · P o Esc pausa';
   updCam(0,true)}
 function pop(t,p,bad){const e=$('#pop');e.querySelector('.t').textContent=t;e.querySelector('.p').textContent=p||'';e.classList.toggle('bad',!!bad);e.classList.add('on');popT=1.8}
 function msg(t,d=2.2){$('#msg').textContent=t;$('#msg').classList.add('on');msgT=d}
@@ -1271,17 +1289,32 @@ function upSki(dt){
   trailAdd(P.x,P.z,P.yaw,P.ground&&P.crash<=0);
   if(COURSE.path&&!P.done&&COURSE.F){const F=COURSE.F,a=(ox-F.x)*F.dx+(oz-F.z)*F.dz,b=(P.x-F.x)*F.dx+(P.z-F.z)*F.dz,lat=Math.abs((P.x-F.x)*F.dz-(P.z-F.z)*F.dx);if(a<0&&b>=0&&lat<COURSE.tw/2+30||COURSE.path[P.ci].s>COURSE.fin+25)finish()}
 }
+const GL0=.115; // planeo de una vela de iniciación, 1:8,7
+function paraLift(x,z,y){let th=0;for(const t of THERM){const d=Math.hypot(x-t.x,z-t.z);if(d<t.r&&y<t.top){const c=d/t.r;th=Math.max(th,t.lift*(1-c*c*.6))}}
+  // ascendencia dinámica: el viento que choca contra una ladera sube por ella
+  const g=24,sx=(H(x+g,z)-H(x-g,z))/(2*g),sz=(H(x,z+g)-H(x,z-g))/(2*g),up=Math.max(0,sx*WIND.x+sz*WIND.z),agl=y-H(x,z);
+  const ridge=WIND.s*Math.min(1.2,up)*(agl<0?0:agl<220?1:Math.max(0,1-(agl-220)/260));return{th,ridge}}
+let varT=0;
+function vario(vs,dt){if(!AC||muted||state!=='play')return;varT-=dt;if(vs<.35||varT>0)return;const per=Math.max(.13,.55/(1+vs*.45));varT=per;
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='square';o.frequency.value=620+Math.min(6,vs)*95;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.01);g.gain.setValueAtTime(.05,t+per*.45);g.gain.linearRampToValueAtTime(0,t+per*.5);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+per*.55)}
 function upPara(dt){
-  const steer=Math.max(-1,Math.min(1,(key.l?1:0)-(key.r?1:0)+key.ax));P.yaw+=steer*.75*dt;
-  const ts=key.u?25:key.d?12:18,tk=key.u?4.3:key.d?1.25:1.9;P.sp+=(ts-P.sp)*(1-Math.exp(-1.2*dt));P.sink+=(tk-P.sink)*(1-Math.exp(-1.2*dt));
-  let lift=0;for(const t of THERM){const d=Math.hypot(P.x-t.x,P.z-t.z);if(d<t.r&&P.y<t.top)lift=Math.max(lift,t.lift*(1-d/t.r*.5))}
-  if(lift>0&&msgT<=0)msg('Térmica: ¡ganando altura!',1);
-  const ox=P.x,oz=P.z;P.vx=Math.sin(P.yaw)*P.sp;P.vz=Math.cos(P.yaw)*P.sp;P.vy=-P.sink-Math.abs(steer)*.6+lift;P.x+=P.vx*dt;P.z+=P.vz*dt;P.y+=P.vy*dt;edge();DIST+=Math.hypot(P.x-ox,P.z-oz);
+  const steer=Math.max(-1,Math.min(1,(key.l?1:0)-(key.r?1:0)+key.ax));P.yaw+=steer*.8*dt*Math.min(1.3,P.sp/18);
+  const pit=(key.u?1:0)-(key.d?1:0);if(P.gam===undefined){P.gam=-GL0;P.stall=0}
+  // ▲ sube (gastas velocidad), ▼ pica (ganas velocidad); si te quedas sin velocidad, la vela entra en pérdida y pica sola
+  let tg=P.stall>0?-.5:pit>0?.34:pit<0?-.45:-GL0;P.gam+=(tg-P.gam)*(1-Math.exp(-2.4*dt));
+  const sg=Math.sin(P.gam);P.sp+=(-9.81*sg-9.81*GL0*(P.sp/18)**2-Math.abs(steer)*.9)*dt;P.sp=Math.max(6,Math.min(31,P.sp));
+  if(P.sp<8.5&&P.stall<=0){P.stall=1.3;msg('¡Pérdida! Suelta y pica para recuperar velocidad',1.8)}if(P.stall>0)P.stall-=dt;
+  const L=paraLift(P.x,P.z,P.y),lift=L.th+L.ridge;
+  if(L.th>.5&&msgT<=0)msg('Térmica: gira dentro de la columna para subir',1.2);else if(L.ridge>1.2&&msgT<=0)msg('Ladera al viento: ascendencia dinámica',1.2);
+  const ox=P.x,oz=P.z,ch=Math.cos(P.gam);P.vx=Math.sin(P.yaw)*P.sp*ch;P.vz=Math.cos(P.yaw)*P.sp*ch;P.vy=P.sp*sg-Math.abs(steer)*.45+lift;
+  P.x+=P.vx*dt;P.z+=P.vz*dt;P.y+=P.vy*dt;edge();DIST+=Math.hypot(P.x-ox,P.z-oz);P.vs=(P.vs||0)+(P.vy-(P.vs||0))*(1-Math.exp(-2*dt));vario(P.vs,dt);
   for(const r of RINGS){if(!r.ok&&Math.hypot(P.x-r.x,P.y+1-r.y,P.z-r.z)<9){r.ok=true;score+=300;r.m.material.color.set(0x2fbf62);pop('Aro','+300')}}
-  P.bank+=(-steer*.45-P.bank)*(1-Math.exp(-3*dt));PL.root.position.set(P.x,P.y,P.z);PL.yawG.rotation.y=P.yaw;PL.tilt.rotation.set(0,0,P.bank);poseRig(PL.R,{para:true,st:steer});
+  P.bank+=(-steer*.5-P.bank)*(1-Math.exp(-3*dt));P.pitch=(P.pitch||0)+(-P.gam*.8-(P.pitch||0))*(1-Math.exp(-4*dt));
+  PL.root.position.set(P.x,P.y,P.z);PL.yawG.rotation.y=P.yaw;PL.tilt.rotation.set(P.pitch,0,P.bank);poseRig(PL.R,{para:true,st:steer});
   const gh=H(P.x,P.z);
-  if(P.y<=gh+.05){P.y=gh;finish()}
-  else if(P.y-gh<25&&msgT<=0)msg('¡Cuidado, estás muy bajo!',1)}
+  if(P.y<=gh+.05){P.y=gh;P.sink=-P.vy;P.slam=P.sp>22||-P.vy>4.2;if(P.slam)msg(P.sp>22?'Has tocado suelo demasiado rápido':'Aterrizaje duro: tira hacia arriba justo antes de tocar suelo',3);finish()}
+  else if(P.y-gh<25&&msgT<=0)msg('¡Muy bajo! Tira hacia arriba (▲) justo antes de tocar suelo para frenar',1)}
 
 function finish(){P.done=true;state='fin';P.finY=P.y;if(NET.racing)netFinish(T+PEN);
   if(gtype==='carrera'&&sport!=='para'&&COURSE.path){const myS=COURSE.path[P.ci].s,ps=1+RIV.filter(r=>r.done).length+netFinished();pop('¡META!',ps+'.º puesto')}else if(COURSE.path&&sport!=='para')pop('¡META!',fmt(T+PEN));
@@ -1290,8 +1323,8 @@ function showRes(){if(state!=='fin')return;
   state='result';$('#again').textContent=NET.racing?'Volver a la sala':'Repetir';if(NET.racing){netShowRes();return}const k=COURSE.id+'-'+sport+(sport==='para'?'':'-'+gtype)+(EX===1?'':'-x'),r=REC[k]||{};let st=[],rec='';
   $('#rs').textContent=COURSE.kind==='free'?COURSE.name:COURSE.name+' → '+COURSE.dest+' en '+SPORTS.find(s=>s.id===sport).n.toLowerCase();
   const drop=Math.max(0,Math.round((DROP-P.finY)/RG.ex));
-  if(COURSE.kind==='free'){$('#rt').textContent='Aterrizaje';st=[['Tiempo de vuelo',fmt(T)],['Distancia',(DIST/1000).toFixed(1)+' km'],['Desnivel',drop+' m'],['Puntos',score.toLocaleString('es-ES')]];rec=''}
-  else if(sport==='para'){const d=TARGET?Math.hypot(P.x-TARGET.x,P.z-TARGET.z):999,hard=P.sink>3.2||P.sp>21,lb=d<250?Math.max(0,Math.round(1500-d*6)):0;score+=hard?Math.round(lb/3):lb;
+  if(COURSE.kind==='free'){const fl=sport==='para';$('#rt').textContent=fl?'Aterrizaje':'Bajada completada';st=[[fl?'Tiempo de vuelo':'Tiempo',fmt(T)],['Distancia',(DIST/1000).toFixed(1)+' km'],['Desnivel',drop+' m'],['Puntos',score.toLocaleString('es-ES')]];rec=''}
+  else if(sport==='para'){const d=TARGET?Math.hypot(P.x-TARGET.x,P.z-TARGET.z):999,hard=!!P.slam,lb=d<250?Math.max(0,Math.round(1500-d*6)):0;score+=hard?Math.round(lb/3):lb;
     $('#rt').textContent=d<250?(hard?'Aterrizaje duro':'Aterrizaje en '+COURSE.dest):'Aterrizaje fuera de zona';
     st=[['Tiempo de vuelo',fmt(T)],['Aros',RINGS.filter(r=>r.ok).length+'/'+RINGS.length],['Distancia a la diana',d<5000?Math.round(d)+' m':'lejos'],['Puntos',score.toLocaleString('es-ES')]];
     if(!r.p||score>r.p){r.p=score;rec='¡Nuevo récord de puntos!'}else rec='Récord: '+r.p.toLocaleString('es-ES')+' puntos'}
@@ -1352,7 +1385,9 @@ function drawBig(){const w=bc.clientWidth,h=bc.clientHeight,dp=Math.min(devicePi
   for(const q of META.pistes.filter(q=>q.reg===RG.id)){bx.strokeStyle=PCOL[q.col]==='#111'?'#000':PCOL[q.col];bx.lineWidth=2;bx.beginPath();q.path.forEach(([x,z],i)=>{const a=ox+(x/SP+RG.ci)*s,b=oy+(z/SP+RG.cj)*s;i?bx.lineTo(a,b):bx.moveTo(a,b)});bx.stroke()}
   if(state==='play'){const a=ox+(P.x/SP+RG.ci)*s,b=oy+(P.z/SP+RG.cj)*s;bx.strokeStyle='#d52b1e';bx.lineWidth=3;bx.beginPath();bx.arc(a,b,8,0,TAU);bx.stroke()}}
 bc.addEventListener('pointerdown',e=>{if(!bigT||!bigCb)return;const r=bc.getBoundingClientRect(),i=(e.clientX-r.left-bigT.ox)/bigT.s,j=(e.clientY-r.top-bigT.oy)/bigT.s;
-  if(i<10||j<10||i>RG.nx-10||j>RG.nz-10)return;const x=(i-RG.ci)*SP,z=(j-RG.cj)*SP;const cb=bigCb;closeBig();cb({x,z,n:'Punto elegido · '+Math.round(Hr(x,z)).toLocaleString('es-ES')+' m'})});
+  if(i<10||j<10||i>RG.nx-10||j>RG.nz-10)return;const x=(i-RG.ci)*SP,z=(j-RG.cj)*SP;
+  if(sport!=='para'&&snowAt(x,z)<.6){const p=$('#bigp');p.textContent='Ahí no hay nieve. Elige un punto más alto, en la zona blanca del mapa.';p.style.color='#ffb4a8';clearTimeout(p._t);p._t=setTimeout(()=>{p.textContent='Toca o haz clic en el mapa para soltarte ahí. Los picos y estaciones están marcados.';p.style.color=''},2600);return}
+  const cb=bigCb;closeBig();cb({x,z,n:'Punto elegido · '+Math.round(Hr(x,z)).toLocaleString('es-ES')+' m'})});
 $('#bigx').onclick=closeBig;addEventListener('resize',()=>{if($('#big').classList.contains('on'))drawBig()});
 $('#mapb').onclick=()=>{if(state!=='play')return;state='pause';openBig(p=>{freeStart=p;startHeli()})};
 $('#bigx').addEventListener('click',()=>{if(state==='pause')state='play'});
@@ -1363,6 +1398,52 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
   for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
   const s=AC.createBufferSource();s.buffer=b;s.loop=true;wf=AC.createBiquadFilter();wf.type='lowpass';wf.frequency.value=400;wg=AC.createGain();wg.gain.value=0;s.connect(wf);wf.connect(wg);wg.connect(AC.destination);s.start()}catch(e){AC=null}}
 $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent='Sonido: '+(muted?'no':'sí')};
+
+/* ---------- música: rock instrumental compuesto en el momento, o tus propias canciones ---------- */
+let MUS='rock';try{MUS=localStorage.getItem('pirineo-mus')||'rock'}catch(_){}if(!['rock','mine','off'].includes(MUS))MUS='rock';
+const MY={list:[],i:0,el:null},RK={bus:null,gtr:null,lead:null,noise:null,next:0,step:0,on:false};
+const musWanted=()=>!muted&&['play','count','heli','fin'].includes(state);
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function rkInit(){if(RK.bus)return;const A=AC,comp=A.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(A.destination);
+  RK.bus=A.createGain();RK.bus.gain.value=0;RK.bus.connect(comp);
+  const curve=k=>{const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k)}return c};
+  // guitarra rítmica: sierra → saturación → filtro de pantalla
+  RK.gtr=A.createGain();RK.gtr.gain.value=.5;const sh=A.createWaveShaper();sh.curve=curve(9);sh.oversample='2x';const hp=A.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;const pk=A.createBiquadFilter();pk.type='peaking';pk.frequency.value=900;pk.gain.value=-5;const go=A.createGain();go.gain.value=.16;
+  RK.gtr.connect(hp);hp.connect(sh);sh.connect(lp);lp.connect(pk);pk.connect(go);go.connect(RK.bus);
+  // guitarra solista con eco
+  RK.lead=A.createGain();RK.lead.gain.value=.6;const sh2=A.createWaveShaper();sh2.curve=curve(5);const lp2=A.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=3600;const lo=A.createGain();lo.gain.value=.1;const dl=A.createDelay();dl.delayTime.value=.3;const fb=A.createGain();fb.gain.value=.28;
+  RK.lead.connect(sh2);sh2.connect(lp2);lp2.connect(lo);lo.connect(RK.bus);lo.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(RK.bus);
+  const nb=A.createBuffer(1,A.sampleRate,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;RK.noise=nb}
+function rkEnv(g,t,a,v,dur,rel){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,dur-rel));g.gain.linearRampToValueAtTime(0,t+dur)}
+function rkNoise(t,dur,type,f,v,q){const A=AC,s=A.createBufferSource();s.buffer=RK.noise;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;const g=A.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(RK.bus);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+function rkKick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(RK.bus);o.start(t);o.stop(t+.34)}
+function rkSnare(t){rkNoise(t,.17,'bandpass',1900,.55,.7);const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=190;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(RK.bus);o.start(t);o.stop(t+.1)}
+function rkBass(t,m,dur){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=mf(m);f.type='lowpass';f.frequency.value=650;rkEnv(g,t,.005,.3,dur,.03);o.connect(f);f.connect(g);g.connect(RK.bus);o.start(t);o.stop(t+dur+.02)}
+function rkChord(t,m,dur,mute){const g=AC.createGain();rkEnv(g,t,.004,mute?.55:.75,mute?.11:dur,mute?.06:.08);g.connect(RK.gtr);
+  for(const [iv,dt] of[[0,0],[7,4],[12,-5],[0,7]]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=mf(m+iv);o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+(mute?.12:dur)+.02)}}
+function rkLead(t,m,dur){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();o.type='sawtooth';o2.type='square';o.frequency.value=o2.frequency.value=mf(m);o2.detune.value=6;
+  lfo.frequency.value=5.5;lg.gain.value=0;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(9,t+Math.min(dur,.5));lfo.connect(lg);lg.connect(o.detune);lg.connect(o2.detune);rkEnv(g,t,.01,.45,dur,.05);o.connect(g);o2.connect(g);g.connect(RK.lead);
+  for(const x of[o,o2,lfo]){x.start(t);x.stop(t+dur+.02)}}
+// 150 ppm en semicorcheas; 16 compases: 8 de estrofa (acordes apagados) y 8 de estribillo (acordes abiertos y solo)
+const RK_BPM=150,RK_ST=60/RK_BPM/4,RK_PROG=[40,36,43,38],RK_LEAD=[[[0,64,4],[4,67,4],[8,69,6],[14,67,2]],[[0,67,4],[4,64,4],[8,62,8]],[[0,62,4],[4,64,2],[6,67,2],[8,71,8]],[[0,69,6],[6,67,2],[8,66,8]],
+  [[0,64,4],[4,67,4],[8,69,4],[12,71,4]],[[0,72,6],[6,71,2],[8,67,8]],[[0,67,4],[4,69,4],[8,71,4],[12,74,4]],[[0,71,8],[8,64,8]]];
+function rkStep(n,t){const bar=Math.floor(n/16)%16,st=n%16,ch=bar>=8,root=RK_PROG[bar%4],first=n<32;
+  if(!first||st%4===0){if(st%2===0)rkNoise(t,ch&&st%4===2?.2:.045,'highpass',7500,ch?.14:.11)}
+  if(!first){if(st===0||(ch?st===6||st===8||st===14:st===8||st===10))rkKick(t);if(st===4||st===12)rkSnare(t)}else if(st===0)rkKick(t);
+  if((bar===0||bar===8||bar===12)&&st===0&&!first)rkNoise(t,1.3,'highpass',4200,.22);
+  if(st%2===0)rkBass(t,root-12,RK_ST*2);
+  if(ch){if(st===0||st===8)rkChord(t,root,RK_ST*8)}else{if(st===0)rkChord(t,root,RK_ST*3);else if(st%2===0)rkChord(t,root,RK_ST,true)}
+  if(ch)for(const [o,m,l] of RK_LEAD[bar-8])if(o===st)rkLead(t,m,RK_ST*l)}
+function musTick(){const want=musWanted();
+  // rock
+  if(AC&&MUS==='rock'&&want){rkInit();if(!RK.on){RK.on=true;RK.next=AC.currentTime+.08;RK.step=0;RK.bus.gain.cancelScheduledValues(AC.currentTime);RK.bus.gain.setTargetAtTime(.55,AC.currentTime,.3)}
+    if(AC.state==='running')while(RK.next<AC.currentTime+.15){rkStep(RK.step,RK.next);RK.next+=RK_ST;RK.step++}}
+  else if(RK.on){RK.on=false;RK.bus.gain.cancelScheduledValues(AC.currentTime);RK.bus.gain.setTargetAtTime(0,AC.currentTime,.15)}
+  // tus canciones
+  if(MUS==='mine'&&want&&MY.list.length){if(!MY.el){MY.el=new Audio();MY.el.volume=.7;MY.el.onended=()=>{MY.i=(MY.i+1)%MY.list.length;MY.el.src=MY.list[MY.i].url;MY.el.play().catch(()=>{})}}
+    if(!MY.el.getAttribute('src'))MY.el.src=MY.list[MY.i%MY.list.length].url;if(MY.el.paused)MY.el.play().catch(()=>{})}
+  else if(MY.el&&!MY.el.paused)MY.el.pause()}
+setInterval(musTick,25);
 
 /* ---------- menú ---------- */
 const recTxt=id=>{const r=REC[id+'-'+sport+(sport==='para'?'':'-'+gtype)+(EX===1?'':'-x')];return r?(sport==='para'?'Récord '+(r.p||0).toLocaleString('es-ES')+' pts':'Récord '+(r.t?fmt(r.t):'—')):''};
@@ -1384,7 +1465,7 @@ function renderMenu(){
   $('#ex').innerHTML=[[1.6,'Extremo ×1,6'],[1,'Real']].map(([v,n])=>`<button class="sb" data-x="${v}" aria-pressed="${v===EX}">${n}</button>`).join('');
   $('#ss').innerHTML=SPORTS.map(s=>`<button class="sb" data-s="${s.id}" aria-pressed="${s.id===sport}">${s.n}</button>`).join('');
   $('#go').textContent=mode==='free'?'Soltarse':sport==='para'?'Volar a '+(COURSE&&COURSE.dest||''):(gtype==='carrera'?'Correr':gtype==='crono'?'Contrarreloj':'Bajar')+' a '+(COURSE&&COURSE.dest||'');
-  const gd=GTYPES.find(g=>g.id===gtype),dd=DIFFS.find(d=>d.id===diffId);$('#mk').textContent=(mode!=='free'&&sport!=='para'?gd.n+': '+gd.d+(gtype==='carrera'?' ('+dd.n.toLowerCase()+': '+dd.d.toLowerCase()+')':'')+'. ':'')+(sport==='para'?'Parapente: A/D virar, W acelerar, S frenar. Encadena térmicas, cruza los aros y aterriza en la diana.':'Teclado: A/D girar, W agacharse, S frenar. Mantén Espacio para cargar el salto y suéltalo. Shift o B: turbo, que se llena encadenando trucos. Cae sobre los railes para hacer grind. En el aire: A/D giros, W/S mortales, Espacio mantenido para grab.');
+  const gd=GTYPES.find(g=>g.id===gtype),dd=DIFFS.find(d=>d.id===diffId);$('#mk').textContent=(mode!=='free'&&sport!=='para'?gd.n+': '+gd.d+(gtype==='carrera'?' ('+dd.n.toLowerCase()+': '+dd.d.toLowerCase()+')':'')+'. ':'')+(sport==='para'?'Parapente: A/D virar, W subir (gastas velocidad), S picar (ganas velocidad). Sube en las térmicas y en las laderas que dan al viento, cruza los aros y aterriza en la diana frenando justo antes de tocar suelo.':'Teclado: A/D girar, W agacharse, S frenar. Mantén Espacio para cargar el salto y suéltalo. Shift o B: turbo, que se llena encadenando trucos. Cae sobre los railes para hacer grind. En el aire: A/D giros, W/S mortales, Espacio mantenido para grab.');
   $('#nt').textContent=mode==='pista'?'Pistas trazadas sobre el relieve real, desde la cota alta de cada estación hasta su base; el recorrido de cada pista es aproximado.':'Relieve real: Terrain Tiles de Mapzen en AWS, malla de unos 28 m. En modo Extremo las pendientes se multiplican por 1,6; la altitud del marcador sigue siendo la real.'}
 let busy=false;
 async function pick(fn){if(busy)return;busy=true;try{fn();await build();mkPlayer();reset();renderMenu()}finally{busy=false}}
@@ -1400,7 +1481,7 @@ $('#df').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;diffId=b.
 $('#gt').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;pick(()=>{gtype=b.dataset.g})};
 $('#ex').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;pick(()=>{EX=+b.dataset.x})};
 $('#ss').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;pick(()=>{sport=b.dataset.s})};
-$('#go').onclick=startRun;$('#again').onclick=()=>{if(NET.racing){NET.racing=false;netClearMeshes();olOpen()}else startRun()};
+$('#go').onclick=()=>{startRun();musTick()};$('#again').onclick=()=>{if(NET.racing){NET.racing=false;netClearMeshes();olOpen()}else{startRun();musTick()}};
 function showMenu(){if(NET.racing){netSend({t:'out'});NET.racing=false;netClearMeshes()}state='menu';$('#pz').classList.remove('on');$('#rank').style.display='none';$('#spd').style.opacity=0;closeBig();$('#res').classList.remove('on');$('#hud').style.display='none';$('#menu').classList.add('on');reset();renderMenu()}
 $('#tomenu').onclick=showMenu;
 // portada: el rótulo a pantalla completa; al tocar, al menú
@@ -1438,12 +1519,17 @@ function pauseGame(){if(!PAUSABLE.includes(state))return;PZprev=state;PZt=perfor
 function resumeGame(){if(state!=='paused')return;if(NET.racing&&PZprev==='play')T+=(performance.now()-PZt)/1000;if(CTL==='tilt')tiltOn();tilt0=null;$('#pz').classList.remove('on');for(const k in key)key[k]=0;state=PZprev||'play';clock.getDelta();try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}}
 function renderPause(){$('#pzs').textContent=COURSE?(COURSE.kind==='free'?COURSE.name:COURSE.name+' → '+COURSE.dest)+' · '+fmt(T+PEN):'';
   document.querySelectorAll('#pzsnd [data-snd]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.snd==='1')!==muted)));
+  document.querySelectorAll('#pzmus [data-mu]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mu===MUS)));$('#musb').hidden=MUS!=='mine';
+  $('#pzmn').textContent=MUS==='rock'?'Rock instrumental compuesto para el juego.':MUS==='mine'?(MY.list.length?MY.list.length+' canción'+(MY.list.length>1?'es':'')+' de tu móvil u ordenador. Suenan en orden aleatorio.':'Elige canciones que tengas en tu móvil u ordenador. No se suben a ningún sitio.'):'';
   $('#pzc').hidden=!TOUCH;document.querySelectorAll('#pzctl [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===CTL)));
   $('#pzn').textContent=(CTL==='joy'?'Joystick a la izquierda: gira de lado a lado, empuja arriba para agacharte y abajo para frenar.':CTL==='arr'?'Flechas para girar a la izquierda; agacharse, frenar, turbo y salto a la derecha.':CTL==='tap'?'Toca la mitad izquierda de la pantalla para girar a la izquierda y la derecha para girar a la derecha.':(tiltMsg||'Inclina el móvil como un volante para girar. La posición en la que lo tengas al reanudar es el centro.'))+' En el aire, desliza el dedo hacia un lado para girar sobre ti mismo, o arriba y abajo para dar mortales.';
   $('#pzk').textContent=TOUCH?'':'Teclado: A/D girar, W agacharse, S frenar, Espacio saltar, Shift turbo. P o Esc: pausa.'}
-$('#pzb').onclick=pauseGame;$('#pzr').onclick=resumeGame;
+$('#pzb').onclick=pauseGame;$('#pzr').onclick=()=>{resumeGame();musTick()};
 $('#pzm').textContent='Volver al menú';$('#pzm').onclick=()=>{$('#pz').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}showMenu()};
 $('#pzsnd').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;muted=b.dataset.snd==='0';$('#mute').textContent='Sonido: '+(muted?'no':'sí');renderPause()};
+$('#pzmus').onclick=e=>{const b=e.target.closest('[data-mu]');if(!b)return;MUS=b.dataset.mu;try{localStorage.setItem('pirineo-mus',MUS)}catch(_){}if(MUS==='mine'&&!MY.list.length)$('#musf').click();renderPause()};
+$('#musb').onclick=()=>$('#musf').click();
+$('#musf').onchange=e=>{const f=[...e.target.files].filter(x=>/^audio\//.test(x.type)||/\.(mp3|m4a|aac|ogg|wav|flac)$/i.test(x.name));if(f.length){MY.list.forEach(u=>URL.revokeObjectURL(u.url));MY.list=f.map(x=>({name:x.name,url:URL.createObjectURL(x)})).sort(()=>Math.random()-.5);MY.i=0;if(MY.el){MY.el.pause();MY.el.removeAttribute('src')}}e.target.value='';renderPause()};
 $('#pzctl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCtl(b.dataset.c)};
 /* ---------- carreras online: WebRTC entre los móviles con PeerJS ----------
    Quien crea la partida hace de anfitrión: los demás se conectan a él con el código y él reenvía a todos la posición de cada uno.
@@ -1607,7 +1693,7 @@ function loop(){
   if(state==='loading'||!RG){ren.render(scene,cam);return}
   if(PORTRAIT()&&(state==='play'||state==='count'||state==='heli')){for(const k in key)key[k]=0;return}
   if(state==='count'){cdT-=dt;const n=Math.ceil(cdT-.2);$('#cd').textContent=cdT>.2?(n>0?n:'¡Vamos!'):'¡Vamos!';if(cdT<=0){state='play';$('#cd').textContent=''}updCam(dt,false)}
-  else if(state==='play'){T+=dt;sport==='para'?upPara(dt):upSki(dt);if(COURSE.path)track();RIV.forEach(r=>upRiv(r,dt));VMAX=Math.max(VMAX,sport==='para'?P.sp:Math.hypot(P.vx,P.vz));updCam(dt,false)}
+  else if(state==='play'){T+=dt;sport==='para'?upPara(dt):upSki(dt);if(COURSE.kind==='free'&&sport!=='para')snowEdge(dt);if(COURSE.path)track();RIV.forEach(r=>upRiv(r,dt));VMAX=Math.max(VMAX,sport==='para'?P.sp:Math.hypot(P.vx,P.vz));updCam(dt,false)}
   else if(state==='fin'){if(sport!=='para'){key.d=1;key.u=key.l=key.r=key.b=0;upSki(dt)}RIV.forEach(r=>upRiv(r,dt));updCam(dt,false)}
   else if(state==='heli'){upHeli(dt)}
   else if(state==='result'||state==='pause'){updCam(dt,false)}
@@ -1617,7 +1703,7 @@ function loop(){
   if(Math.abs(P.x-PC.x)>150||Math.abs(P.z-PC.z)>150)patch(P.x,P.z);
   if(HELI&&HELI.ph===5&&state!=='heli'&&state!=='paused')upHeli(dt);
   if(NET.racing)netTick(dt);
-  upLifts(dt);for(const t of THERM)t.rs.forEach((r,i)=>{r.position.set(t.x,t.y+((tt*30+i*150)%600),t.z)});
+  upLifts(dt);for(const t of THERM){const hh=t.top-t.y;t.rs.forEach((r,i)=>{r.position.set(t.x,t.y+((tt*30+i*hh/4)%hh),t.z)})}
   sunL.position.set(P.x+sunDir.x*250,P.y+sunDir.y*250,P.z+sunDir.z*250);sunL.target.position.set(P.x,P.y,P.z);
   sky.position.copy(cam.position);CLOUDS.position.set(cam.position.x,0,cam.position.z);fx(dt);
   if(snowPts){const a=snowPts.geometry.attributes.position.array,c=cam.position,fall=mood.snow>.5?9:3,wx=mood.snow>.5?7:1;
@@ -1626,7 +1712,7 @@ function loop(){
   if(state==='play'||state==='count'){
     const sp=sport==='para'?P.sp:Math.hypot(P.vx,P.vz);$('#hspd').textContent=Math.round(sp*3.6);
     $('#halt').textContent=Math.round(realH(P.y)).toLocaleString('es-ES')+' m'+(sport==='para'?' · '+Math.max(0,Math.round(P.y-H(P.x,P.z)))+' s/s':'');
-    $('#ht').textContent=fmt(T+PEN);$('#bst').style.width=Math.round(BOOST*100)+'%';$('#bstp').textContent=Math.round(BOOST*100)+' %';$('#bst').parentNode.classList.toggle('full',BOOST>.98);$('#cmb').textContent=T-LASTT<3.5&&COMBO>1?'Combo ×'+Math.min(5,COMBO):'';$('#hp').textContent=score.toLocaleString('es-ES');
+    $('#ht').textContent=fmt(T+PEN);$('#bst').style.width=Math.round(BOOST*100)+'%';$('#bst').parentNode.style.display=sport==='para'?'none':'';if(sport==='para'){const v=P.vs||0;$('#bstl').textContent='Vario';$('#bstp').textContent=(v>=0?'▲ ':'▼ ')+Math.abs(v).toFixed(1).replace('.',',')+' m/s';$('#bstp').style.color=v>=.3?'#5fe08a':v<-3?'#ff8a7a':''}else{$('#bstl').textContent='Turbo';$('#bstp').style.color='';$('#bstp').textContent=Math.round(BOOST*100)+' %'}$('#bst').parentNode.classList.toggle('full',BOOST>.98);$('#cmb').textContent=T-LASTT<3.5&&COMBO>1?'Combo ×'+Math.min(5,COMBO):'';$('#hp').textContent=score.toLocaleString('es-ES');
     const myS=COURSE.path?COURSE.path[P.ci].s:0;
     $('#hg').textContent=COURSE.kind==='free'||gtype==='libre'&&sport!=='para'?(DIST/1000).toFixed(1).replace('.',',')+' km':sport==='para'?RINGS.filter(r=>r.ok).length+'/'+RINGS.length:gtype==='carrera'?(1+(RIV.filter(r=>r.done||r.s>myS).length+netAhead(myS)))+'.º / '+((RIV.length+1+netN())):GATES.filter(g=>g.res).length+'/'+GATES.length;
     const race=gtype==='carrera'&&sport!=='para'&&!!COURSE.path;document.body.classList.toggle('race',race);$('#rank').style.display=race?'flex':'none';
