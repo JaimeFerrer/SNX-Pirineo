@@ -83,6 +83,7 @@ body.touch #mute{bottom:auto;top:234px}
 <div id="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="8" width="40" height="84" rx="7" fill="none" stroke="#f6c400" stroke-width="5"/><circle cx="50" cy="82" r="3.5" fill="#f6c400"/></svg><div>Gira el móvil<small>SNX Pirineo se juega en horizontal</small></div></div>
 <div id="vig"></div><div id="spd"></div>
 <div id="hud">
+  <div id="tapz" aria-hidden="true"><span>◀</span><span>▶</span></div>
   <div class="hp">
     <div class="z" id="hz">Aneto · Esquí</div>
     <div class="spd cond"><span id="hspd">0</span><small>km/h</small></div>
@@ -169,7 +170,7 @@ body.touch #mute{bottom:auto;top:234px}
 /* pausa */
 #mute{display:none!important}
 #pzb{position:absolute;top:234px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--glass);pointer-events:auto;display:grid;place-items:center}
-#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}#pzinv{margin-top:8px}
+#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
 .card.cols{display:flex;gap:22px;flex-wrap:wrap}.card.cols .mcol{flex:1 1 240px}
 /* joystick */
 #joy{position:absolute;left:0;bottom:0;width:44%;height:58%;pointer-events:auto;touch-action:none;display:none}
@@ -177,7 +178,9 @@ body.touch.ctl-joy #joy{display:block}
 #joy .base{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:radial-gradient(rgba(11,21,38,.25),rgba(11,21,38,.5));border:2px solid rgba(255,255,255,.5)}
 #joy .knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 3px 10px rgba(0,0,0,.35)}
 #tc .gud{display:flex;gap:10px}#tc .gr{margin-left:auto}
-body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga{display:none}
+body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #tc .ga{display:none}
+#tapz{position:absolute;inset:0;pointer-events:auto;touch-action:none;display:none}body.touch.ctl-tap #tapz{display:flex;justify-content:space-between;align-items:center;padding:30vh 5vw 0}
+#tapz span{font-size:46px;color:rgba(255,255,255,.22);text-shadow:0 2px 8px rgba(0,0,0,.25);transition:color .1s}#tapz span.on{color:rgba(255,255,255,.6)}
 /* aviso para girar el móvil */
 #rot{position:fixed;inset:0;z-index:50;display:none;place-items:center;align-content:center;gap:18px;background:linear-gradient(#1d4f9c,#0b1526);text-align:center;padding:24px;font:700 24px/1.2 "Barlow Condensed",Barlow,sans-serif}
 #rot svg{width:110px;height:110px;animation:rotp 2.2s ease-in-out infinite}
@@ -273,8 +276,8 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga{display:none}
     </div>
     <div class="mcol">
       <h2>Sonido</h2><div class="ss" id="pzsnd"><button class="sb" data-snd="1">Activado</button><button class="sb" data-snd="0">Desactivado</button></div>
-      <div id="pzc"><h2>Controles</h2><div class="ss" id="pzctl"><button class="sb" data-c="joy">Joystick</button><button class="sb" data-c="arr">Flechas</button><button class="sb" data-c="tilt">Inclinación</button></div>
-        <p class="note" id="pzn"></p><button class="sb" id="pzinv" hidden>Invertir inclinación</button></div>
+      <div id="pzc"><h2>Controles</h2><div class="ss" id="pzctl"><button class="sb" data-c="joy">Joystick</button><button class="sb" data-c="arr">Flechas</button><button class="sb" data-c="tilt">Inclinación</button><button class="sb" data-c="tap">Toque</button></div>
+        <p class="note" id="pzn"></p></div>
       <p class="keys2" id="pzk"></p>
     </div>
   </div>
@@ -1182,7 +1185,7 @@ function upSki(dt){
   if(P.grind){upGrind(dt);return}
   const sa=Math.max(-1,Math.min(1,(key.l?1:0)-(key.r?1:0)+key.ax)),steer=P.crash>0?0:P.ground?sa:Math.abs(sa)>.45?Math.sign(sa):0,U=key.u&&P.crash<=0,D=key.d&&P.crash<=0;if(P.crash>0)P.crash-=dt;
   const e=.6,gx=(HK(P.x+e,P.z)-HK(P.x-e,P.z))/(2*e),gz=(HK(P.x,P.z+e)-HK(P.x,P.z-e))/(2*e);let s;
-  if(P.ground){
+  if(P.ground){SWg=1;
     const k=G/(1+gx*gx+gz*gz);P.vx-=gx*k*dt;P.vz-=gz*k*dt;s=Math.hypot(P.vx,P.vz);
     P.yaw+=steer*(1.95-Math.min(s,40)/60)*dt;
     if(s>.5){const va=Math.atan2(P.vx,P.vz),d=wrap(P.yaw-va),grip=P.crash>0?.6:D?2.5:6,na=va+d*(1-Math.exp(-grip*dt));s*=Math.max(0,1-Math.abs(Math.sin(d))*(D?2.4:.35)*dt);P.vx=Math.sin(na)*s;P.vz=Math.cos(na)*s}
@@ -1194,9 +1197,9 @@ function upSki(dt){
     if(key.b&&BOOST>0&&P.crash<=0){P.vx+=Math.sin(P.yaw)*14*dt;P.vz+=Math.cos(P.yaw)*14*dt;BOOST=Math.max(0,BOOST-dt*.22);if(Math.random()<.6)emit(P.x,P.y+.3,P.z,-P.vx*.2,1.5,-P.vz*.2,2,2)}
     if(key.jh&&P.crash<=0)P.chg=Math.min(1,(P.chg||0)+dt*1.6);
     if(key.jr&&P.crash<=0){P.vy=gx*P.vx+gz*P.vz+7+(P.chg||0)*7;P.ground=false;P.jumped=true;P.air=0;P.spin=P.flip=P.grab=0;P.chg=0;P.hs=P.hf=null}else if(!key.jh)P.chg=0;
-  }else{P.vy-=G*.68*dt;P.air+=dt;const fk=(key.u?1:0)-(key.d?1:0);if(P.hs!==null&&steer!==P.hs)P.hs=null;if(P.hf!==null&&fk!==P.hf)P.hf=null;
+  }else{P.vy-=G*.68*dt;P.air+=dt;let fk=(key.u?1:0)-(key.d?1:0),sk=steer;if(TOUCH){const w=swipeIn();sk=w[0];fk=w[1];P.hs=P.hf=null}if(P.hs!==null&&sk!==P.hs)P.hs=null;if(P.hf!==null&&fk!==P.hf)P.hf=null;
     // en un vuelo sin saltar, las teclas que ya iban pulsadas (girar, agacharse) no hacen trucos hasta soltarlas
-    const tf=P.jumped||P.air>.45?1:0;P.spin+=(P.hs===null?steer:0)*7.6*dt*tf;P.flip+=(P.hf===null?fk:0)*6.4*dt*tf;if(key.jh)P.grab+=dt}
+    const tf=P.jumped||P.air>.45?1:0;P.spin+=(P.hs===null?sk:0)*7.6*dt*tf;P.flip+=(P.hf===null?fk:0)*6.4*dt*tf;if(key.jh)P.grab+=dt}
   key.j=0;key.jr=0;
   const ox=P.x,oz=P.z,oy=P.y;P.x+=P.vx*dt;P.z+=P.vz*dt;edge();
   const gh=HK(P.x,P.z);
@@ -1389,14 +1392,12 @@ function resumeGame(){if(state!=='paused')return;if(NET.racing&&PZprev==='play')
 function renderPause(){$('#pzs').textContent=COURSE?(COURSE.kind==='free'?COURSE.name:COURSE.name+' → '+COURSE.dest)+' · '+fmt(T+PEN):'';
   document.querySelectorAll('#pzsnd [data-snd]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.snd==='1')!==muted)));
   $('#pzc').hidden=!TOUCH;document.querySelectorAll('#pzctl [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===CTL)));
-  $('#pzn').textContent=CTL==='joy'?'Joystick a la izquierda: gira de lado a lado, empuja arriba para agacharte y abajo para frenar.':CTL==='arr'?'Flechas para girar a la izquierda; agacharse, frenar, turbo y salto a la derecha.':(tiltMsg||'Inclina el móvil como un volante para girar. La posición en la que lo tengas al reanudar es el centro.');
-  $('#pzinv').hidden=CTL!=='tilt';$('#pzinv').setAttribute('aria-pressed',String(tiltInv));
+  $('#pzn').textContent=(CTL==='joy'?'Joystick a la izquierda: gira de lado a lado, empuja arriba para agacharte y abajo para frenar.':CTL==='arr'?'Flechas para girar a la izquierda; agacharse, frenar, turbo y salto a la derecha.':CTL==='tap'?'Toca la mitad izquierda de la pantalla para girar a la izquierda y la derecha para girar a la derecha.':(tiltMsg||'Inclina el móvil como un volante para girar. La posición en la que lo tengas al reanudar es el centro.'))+' En el aire, desliza el dedo hacia un lado para girar sobre ti mismo, o arriba y abajo para dar mortales.';
   $('#pzk').textContent=TOUCH?'':'Teclado: A/D girar, W agacharse, S frenar, Espacio saltar, Shift turbo. P o Esc: pausa.'}
 $('#pzb').onclick=pauseGame;$('#pzr').onclick=resumeGame;
 $('#pzm').textContent='Volver al menú';$('#pzm').onclick=()=>{$('#pz').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}showMenu()};
 $('#pzsnd').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;muted=b.dataset.snd==='0';$('#mute').textContent='Sonido: '+(muted?'no':'sí');renderPause()};
 $('#pzctl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCtl(b.dataset.c)};
-$('#pzinv').onclick=()=>{tiltInv=!tiltInv;try{localStorage.setItem('pirineo-tinv',tiltInv?'1':'0')}catch(_){}renderPause()};
 /* ---------- carreras online: WebRTC entre los móviles con PeerJS ----------
    Quien crea la partida hace de anfitrión: los demás se conectan a él con el código y él reenvía a todos la posición de cada uno.
    El servidor público de PeerJS solo sirve para que los móviles se encuentren; la carrera va directa entre ellos. */
@@ -1511,9 +1512,9 @@ $('#olch').onclick=e=>{const b=e.target.closest('[data-ch]');if(!b)return;charId
 $('#olsp').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;olSp=b.dataset.sp;olSave();renderOl();olMe()};
 function olMe(){if(!NET.on)return;if(NET.host){Object.assign(NET.players.get(NET.myId),meInfo());hostBcastLobby()}else netSend(Object.assign({t:'me'},meInfo()))}
 /* ---------- esquemas de control táctil: joystick (por defecto), flechas o inclinación ---------- */
-let CTL='joy',tiltInv=false,tiltMsg='',tiltL=false,tilt0=null;try{CTL=localStorage.getItem('pirineo-ctl')||'joy';tiltInv=localStorage.getItem('pirineo-tinv')==='1'}catch(_){}
-if(!['joy','arr','tilt'].includes(CTL))CTL='joy';
-function setCtl(c){CTL=c;try{localStorage.setItem('pirineo-ctl',c)}catch(_){}document.body.classList.remove('ctl-joy','ctl-arr','ctl-tilt');document.body.classList.add('ctl-'+c);key.ax=0;key.l=key.r=key.u=key.d=0;tilt0=null;if(c==='tilt')tiltOn();if(c==='joy')jHome();renderPause()}
+let CTL='joy',tiltMsg='',tiltL=false,tilt0=null;try{CTL=localStorage.getItem('pirineo-ctl')||'joy';localStorage.removeItem('pirineo-tinv')}catch(_){}
+if(!['joy','arr','tilt','tap'].includes(CTL))CTL='joy';
+function setCtl(c){CTL=c;try{localStorage.setItem('pirineo-ctl',c)}catch(_){}document.body.classList.remove('ctl-joy','ctl-arr','ctl-tilt','ctl-tap');TP.clear();document.body.classList.add('ctl-'+c);key.ax=0;key.l=key.r=key.u=key.d=0;tilt0=null;if(c==='tilt')tiltOn();if(c==='joy')jHome();renderPause()}
 function tiltOn(){tiltMsg='';const D=window.DeviceMotionEvent;
   if(!D){tiltMsg='Este dispositivo no tiene sensor de inclinación: usa el joystick o las flechas.';return}
   if(typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r!=='granted'){tiltMsg='Sin permiso para el sensor de movimiento: actívalo en los ajustes de Safari o usa otro control.';renderPause()}}).catch(()=>{});
@@ -1521,9 +1522,23 @@ function tiltOn(){tiltMsg='';const D=window.DeviceMotionEvent;
 function onTilt(e){if(CTL!=='tilt')return;const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;
   const ang=screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:(window.orientation||0);
   // componente lateral de la gravedad en la pantalla, como un volante (+ = izquierda)
-  let sx=ang===90?-g.y:(ang===270||ang===-90)?g.y:g.x;if(IOS)sx=-sx;if(tiltInv)sx=-sx;
+  let sx=ang===90?-g.y:(ang===270||ang===-90)?g.y:g.x;if(IOS)sx=-sx;
   if(state!=='play'&&state!=='count'&&state!=='heli'){tilt0=null;return}if(tilt0===null)tilt0=sx;
-  let v=(sx-tilt0)/4.2;v=Math.abs(v)<.07?0:v-Math.sign(v)*.07;key.ax+=(Math.max(-1,Math.min(1,-v))-key.ax)*.45}
+  let v=(sx-tilt0)/4.2;v=Math.abs(v)<.07?0:v-Math.sign(v)*.07;key.ax+=(Math.max(-1,Math.min(1,v))-key.ax)*.45}
+// toque: la mitad izquierda de la pantalla gira a la izquierda y la derecha, a la derecha
+const TZ=$('#tapz'),TP=new Map();
+function tapUpd(){const[a,b]=TZ.children;if(CTL!=='tap'){a.classList.remove('on');b.classList.remove('on');return}let l=0,r=0;const w=innerWidth;for(const x of TP.values()){if(x<w/2)l=1;else r=1}key.l=l&&!r?1:0;key.r=r&&!l?1:0;a.classList.toggle('on',!!l);b.classList.toggle('on',!!r)}
+TZ.addEventListener('pointerdown',e=>{e.preventDefault();TP.set(e.pointerId,e.clientX);try{TZ.setPointerCapture(e.pointerId)}catch(_){}tapUpd()});
+TZ.addEventListener('pointermove',e=>{if(TP.has(e.pointerId)){TP.set(e.pointerId,e.clientX);tapUpd()}});
+const tapEnd=e=>{if(TP.delete(e.pointerId))tapUpd()};TZ.addEventListener('pointerup',tapEnd);TZ.addEventListener('pointercancel',tapEnd);
+// en el aire, los trucos se hacen deslizando el dedo: a un lado gira sobre sí mismo, arriba mortal adelante, abajo mortal atrás
+const SWP=new Map();let SWg=1;
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;SWP.set(e.pointerId,{x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY})},true);
+addEventListener('pointermove',e=>{const p=SWP.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}},true);
+const swUp=e=>{SWP.delete(e.pointerId)};addEventListener('pointerup',swUp,true);addEventListener('pointercancel',swUp,true);
+function swipeIn(){if(SWg){SWg=0;for(const p of SWP.values()){p.ax=p.x;p.ay=p.y}}let best=null,bd=Math.max(24,innerHeight*.06);
+  for(const p of SWP.values()){const dx=p.x-p.ax,dy=p.y-p.ay,d=Math.hypot(dx,dy);if(d>bd){bd=d;best=[dx,dy]}}
+  if(!best)return[0,0];const[dx,dy]=best;return Math.abs(dx)>Math.abs(dy)?[dx<0?1:-1,0]:[0,dy<0?1:-1]}
 // joystick flotante: aparece donde pones el dedo en la mitad izquierda
 const JZ=$('#joy'),JB=JZ.querySelector('.base'),JK=JZ.querySelector('.knob');let jid=null,jx=0,jy=0;
 function jHome(){const r=JZ.getBoundingClientRect();jx=Math.min(118,Math.max(70,r.width*.32));jy=Math.max(70,r.height-Math.min(96,r.height*.42));JB.style.left=jx+'px';JB.style.top=jy+'px';JK.style.transform=''}
