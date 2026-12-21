@@ -198,7 +198,7 @@ h1.logo.sm{margin:0 0 6px 4px;flex:none}h1.logo.sm .snx{font-size:58px;-webkit-t
 /* pausa */
 #mute{display:none!important}
 #pzb{position:absolute;top:234px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--glass);pointer-events:auto;display:grid;place-items:center}
-#musb{margin-top:8px;width:100%}#pzmus .sb{min-width:0;flex:1 1 auto;padding-left:10px;padding-right:10px}#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+#pzmus .sb{min-width:0;flex:1 1 auto;padding-left:10px;padding-right:10px}#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
 .card.cols{display:flex;gap:22px;flex-wrap:wrap}.card.cols .mcol{flex:1 1 240px}
 /* joystick */
 #joy{position:absolute;left:0;bottom:0;width:44%;height:58%;pointer-events:auto;touch-action:none;display:none}
@@ -316,8 +316,8 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #t
       <p class="sub" id="pzs"></p>
       <button class="go" id="pzr">Reanudar</button>
       <button class="go alt" id="pzm">Volver al menú</button>
-      <h2>Música</h2><div class="ss" id="pzmus"><button class="sb" data-mu="rock">Rock</button><button class="sb" data-mu="mine">Mis canciones</button><button class="sb" data-mu="off">Apagada</button></div>
-      <p class="note" id="pzmn"></p><button class="sb" id="musb" hidden>Elegir canciones</button><input type="file" id="musf" accept="audio/*" multiple hidden>
+      <h2>Música</h2><div class="ss" id="pzmus"><button class="sb" data-mu="rock">Rock</button><button class="sb" data-mu="off">Apagada</button></div>
+      <p class="note" id="pzmn"></p>
     </div>
     <div class="mcol">
       <h2>Sonido</h2><div class="ss" id="pzsnd"><button class="sb" data-snd="1">Activado</button><button class="sb" data-snd="0">Desactivado</button></div>
@@ -1399,9 +1399,9 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
   const s=AC.createBufferSource();s.buffer=b;s.loop=true;wf=AC.createBiquadFilter();wf.type='lowpass';wf.frequency.value=400;wg=AC.createGain();wg.gain.value=0;s.connect(wf);wf.connect(wg);wg.connect(AC.destination);s.start()}catch(e){AC=null}}
 $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent='Sonido: '+(muted?'no':'sí')};
 
-/* ---------- música: rock instrumental compuesto en el momento, o tus propias canciones ---------- */
-let MUS='rock';try{MUS=localStorage.getItem('pirineo-mus')||'rock'}catch(_){}if(!['rock','mine','off'].includes(MUS))MUS='rock';
-const MY={list:[],i:0,el:null},RK={bus:null,gtr:null,lead:null,noise:null,next:0,step:0,on:false};
+/* ---------- música: rock instrumental compuesto en el momento ---------- */
+let MUS='rock';try{MUS=localStorage.getItem('pirineo-mus')||'rock'}catch(_){}if(!['rock','off'].includes(MUS))MUS='rock';
+const RK={bus:null,gtr:null,lead:null,noise:null,next:0,step:0,on:false};
 const musWanted=()=>!muted&&['play','count','heli','fin'].includes(state);
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function rkInit(){if(RK.bus)return;const A=AC,comp=A.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(A.destination);
@@ -1439,10 +1439,7 @@ function musTick(){const want=musWanted();
   if(AC&&MUS==='rock'&&want){rkInit();if(!RK.on){RK.on=true;RK.next=AC.currentTime+.08;RK.step=0;RK.bus.gain.cancelScheduledValues(AC.currentTime);RK.bus.gain.setTargetAtTime(.55,AC.currentTime,.3)}
     if(AC.state==='running')while(RK.next<AC.currentTime+.15){rkStep(RK.step,RK.next);RK.next+=RK_ST;RK.step++}}
   else if(RK.on){RK.on=false;RK.bus.gain.cancelScheduledValues(AC.currentTime);RK.bus.gain.setTargetAtTime(0,AC.currentTime,.15)}
-  // tus canciones
-  if(MUS==='mine'&&want&&MY.list.length){if(!MY.el){MY.el=new Audio();MY.el.volume=.7;MY.el.onended=()=>{MY.i=(MY.i+1)%MY.list.length;MY.el.src=MY.list[MY.i].url;MY.el.play().catch(()=>{})}}
-    if(!MY.el.getAttribute('src'))MY.el.src=MY.list[MY.i%MY.list.length].url;if(MY.el.paused)MY.el.play().catch(()=>{})}
-  else if(MY.el&&!MY.el.paused)MY.el.pause()}
+}
 setInterval(musTick,25);
 
 /* ---------- menú ---------- */
@@ -1519,17 +1516,15 @@ function pauseGame(){if(!PAUSABLE.includes(state))return;PZprev=state;PZt=perfor
 function resumeGame(){if(state!=='paused')return;if(NET.racing&&PZprev==='play')T+=(performance.now()-PZt)/1000;if(CTL==='tilt')tiltOn();tilt0=null;$('#pz').classList.remove('on');for(const k in key)key[k]=0;state=PZprev||'play';clock.getDelta();try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}}
 function renderPause(){$('#pzs').textContent=COURSE?(COURSE.kind==='free'?COURSE.name:COURSE.name+' → '+COURSE.dest)+' · '+fmt(T+PEN):'';
   document.querySelectorAll('#pzsnd [data-snd]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.snd==='1')!==muted)));
-  document.querySelectorAll('#pzmus [data-mu]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mu===MUS)));$('#musb').hidden=MUS!=='mine';
-  $('#pzmn').textContent=MUS==='rock'?'Rock instrumental compuesto para el juego.':MUS==='mine'?(MY.list.length?MY.list.length+' canción'+(MY.list.length>1?'es':'')+' de tu móvil u ordenador. Suenan en orden aleatorio.':'Elige canciones que tengas en tu móvil u ordenador. No se suben a ningún sitio.'):'';
+  document.querySelectorAll('#pzmus [data-mu]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mu===MUS)));
+  $('#pzmn').textContent=MUS==='rock'?'Rock instrumental compuesto para el juego.':'';
   $('#pzc').hidden=!TOUCH;document.querySelectorAll('#pzctl [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===CTL)));
   $('#pzn').textContent=(CTL==='joy'?'Joystick a la izquierda: gira de lado a lado, empuja arriba para agacharte y abajo para frenar.':CTL==='arr'?'Flechas para girar a la izquierda; agacharse, frenar, turbo y salto a la derecha.':CTL==='tap'?'Toca la mitad izquierda de la pantalla para girar a la izquierda y la derecha para girar a la derecha.':(tiltMsg||'Inclina el móvil como un volante para girar. La posición en la que lo tengas al reanudar es el centro.'))+' En el aire, desliza el dedo hacia un lado para girar sobre ti mismo, o arriba y abajo para dar mortales.';
   $('#pzk').textContent=TOUCH?'':'Teclado: A/D girar, W agacharse, S frenar, Espacio saltar, Shift turbo. P o Esc: pausa.'}
 $('#pzb').onclick=pauseGame;$('#pzr').onclick=()=>{resumeGame();musTick()};
 $('#pzm').textContent='Volver al menú';$('#pzm').onclick=()=>{$('#pz').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}showMenu()};
 $('#pzsnd').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;muted=b.dataset.snd==='0';$('#mute').textContent='Sonido: '+(muted?'no':'sí');renderPause()};
-$('#pzmus').onclick=e=>{const b=e.target.closest('[data-mu]');if(!b)return;MUS=b.dataset.mu;try{localStorage.setItem('pirineo-mus',MUS)}catch(_){}if(MUS==='mine'&&!MY.list.length)$('#musf').click();renderPause()};
-$('#musb').onclick=()=>$('#musf').click();
-$('#musf').onchange=e=>{const f=[...e.target.files].filter(x=>/^audio\//.test(x.type)||/\.(mp3|m4a|aac|ogg|wav|flac)$/i.test(x.name));if(f.length){MY.list.forEach(u=>URL.revokeObjectURL(u.url));MY.list=f.map(x=>({name:x.name,url:URL.createObjectURL(x)})).sort(()=>Math.random()-.5);MY.i=0;if(MY.el){MY.el.pause();MY.el.removeAttribute('src')}}e.target.value='';renderPause()};
+$('#pzmus').onclick=e=>{const b=e.target.closest('[data-mu]');if(!b)return;MUS=b.dataset.mu;try{localStorage.setItem('pirineo-mus',MUS)}catch(_){}renderPause()};
 $('#pzctl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCtl(b.dataset.c)};
 /* ---------- carreras online: WebRTC entre los móviles con PeerJS ----------
    Quien crea la partida hace de anfitrión: los demás se conectan a él con el código y él reenvía a todos la posición de cada uno.
