@@ -1,5 +1,5 @@
 // SNX Pirineo: guarda el juego en el móvil para que se abra rápido y funcione sin conexión.
-const CACHE='snx-pirineo-v5';
+const CACHE='snx-pirineo-v6';
 const LOCAL=['./','index.html','manifest.webmanifest','data/meta.json','data/oeste.png','data/centro.png','data/este.png','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const REMOTE=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(LOCAL);
