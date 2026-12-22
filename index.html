@@ -880,14 +880,11 @@ async function build(){
     // ondulaciones naturales del terreno: lomas locales y cambios de rasante de lado a lado de la pista
     if(sport!=='para'){
       const KS=[{w:16,l:16,h:2.2},{w:22,l:22,h:3.4},{w:28,l:30,h:5},{w:36,l:40,h:7.5},{w:40,l:46,h:9.5}];
-      // zonas de trucos: un montículo enorme con un arco de banderolas; los trucos ahí valen el doble
-      COURSE.zones=[];const zM=[LM(0xff3fa4),LM(0xf6c400),LM(0x18c7c0),LM(0x2fbf62)],zT=txtTex('ZONA DE TRUCOS  ×2',1024,128,'#0b1526','#f6c400',84);
+      // zonas de trucos: un montículo enorme; los trucos ahí valen el doble
+      COURSE.zones=[];
       for(let s=420;s<COURSE.fin-250;s+=isP?520:700){if(inBr(s)||!free(s,0,TW/2,60))continue;const a=pt(s,0);if(nearLift(a.x,a.z)<70)continue;mark(s,0,TW/2,'kick');
         addKick({x:a.x,z:a.z,dx:a.dx,dz:a.dz,w:Math.min(TW*.9,48),l:54,h:12.5,ph:Rn()*TAU,mound:false});COURSE.zones.push(s);
-        const g=pt(s-60,0),ang=Math.atan2(g.dx,g.dz),hw=TW/2+3;let top=-1e9;for(const sd of[-1,1]){const x=g.x+g.dz*sd*hw,z=g.z-g.dx*sd*hw,y=H(x,z);top=Math.max(top,y+9);
-          const pole=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,10,10),LM(0x0b1526));pole.position.set(x,y+5,z);world.add(pole);for(let k=0;k<5;k++){const fl=new THREE.Mesh(new THREE.ConeGeometry(.9,2.4,3),zM[k%4]);fl.rotation.z=Math.PI/2*sd;fl.position.set(x-g.dz*sd*1.1,y+2+k*1.6,z+g.dx*sd*1.1);world.add(fl)}}
-        const ban=new THREE.Mesh(new THREE.PlaneGeometry(hw*1.6,2.6),new THREE.MeshStandardMaterial({map:zT,roughness:.6,side:THREE.DoubleSide}));ban.position.set(g.x,top,g.z);ban.rotation.y=ang+Math.PI;world.add(ban);
-        for(let k=0;k<14;k++){const u=(k/13*2-1)*hw,fl=new THREE.Mesh(new THREE.ConeGeometry(.5,1.2,3),zM[k%4]);fl.position.set(g.x+g.dz*u,top+1.9,g.z-g.dx*u);fl.rotation.x=Math.PI;world.add(fl)}}
+}
       for(let s=110;s<COURSE.fin-90;s+=isP?60:75)for(const tb of tracks(s)){const wide=Rn()<.3,kt=KS[Math.floor(Rn()*(wide?2:5))],w=wide?TW*1.05:kt.w,o=wide?0:(Rn()*2-1)*(TW/2-kt.w*.3),oo=o+(tb?brOff(tb,s):0);
         if(!free(s,oo,wide?TW/2:kt.w*.35,40))continue;const a=ptB(s,o,tb);if(nearLift(a.x,a.z)<Math.max(w*.85,kt.l)+14)continue;mark(s,oo,wide?TW/2:kt.w*.35,'kick');
         const k={x:a.x,z:a.z,dx:a.dx,dz:a.dz,w:wide?w:w*1.25,l:kt.l*(.85+Rn()*.3),h:kt.h*(.85+Rn()*.3)*(wide?.8:1),ph:Rn()*TAU,mound:!wide};addKick(k);if(k.mound)KROCK.push(k)}}
