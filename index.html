@@ -329,10 +329,10 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tap #tc .gud,body.ctl-tilt #
       <div id="olA">
         <button class="go" id="olcreate">Crear partida</button>
         <h2>O únete con un código</h2>
-        <div class="olj"><input id="olcode" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de la partida"><button class="sb" id="oljoin">Unirse</button></div>
+        <div class="olj"><input id="olcode" maxlength="16" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de la partida"><button class="sb" id="oljoin">Unirse</button></div>
       </div>
       <div id="olB" hidden>
-        <h2>Código de la partida</h2><div class="olcode cond" id="olcd">-----</div><p class="note" style="margin-top:2px">Pásaselo a tus amigos para que se unan.</p>
+        <h2>Código de la partida</h2><div class="olcode cond" id="olcd">-----</div><p class="note" style="margin-top:2px" id="olcn">Pásaselo a tus amigos para que se unan.</p><button class="sb" id="olshare" style="margin-top:6px">Compartir enlace</button>
         <h2>Jugadores</h2><ul id="olpl" class="olpl"></ul>
         <div id="olH"><h2>Bajada</h2><select id="olcourse" aria-label="Bajada"></select>
           <h2>Relieve</h2><div class="ss" id="olex"><button class="sb" data-x="1.6">Extremo ×1,6</button><button class="sb" data-x="1">Real</button></div>
@@ -1691,7 +1691,7 @@ function showMenu(){if(NET.racing){netSend({t:'out'});NET.racing=false;netClearM
 $('#tomenu').onclick=showMenu;
 // portada: el rótulo a pantalla completa; al tocar, al menú
 function showTitle(){$('#ttap').textContent=document.body.classList.contains('touch')?'Toca la pantalla para empezar':'Pulsa cualquier tecla o haz clic para empezar';$('#menu').classList.remove('on');$('#title').classList.remove('out');$('#title').classList.add('on')}
-function leaveTitle(){const t=$('#title');if(!t.classList.contains('on')||t.classList.contains('out'))return;initAudio();goLandscape();t.classList.add('out');$('#menu').classList.add('on');setTimeout(()=>t.classList.remove('on','out'),350)}
+function leaveTitle(){const t=$('#title');if(!t.classList.contains('on')||t.classList.contains('out'))return;initAudio();goLandscape();t.classList.add('out');$('#menu').classList.add('on');setTimeout(()=>t.classList.remove('on','out'),350);if(SALA&&!NET.on){olOpen();$('#olcode').value=SALA;olStatus('Te han invitado a la partida '+SALA+': elige tu personaje y pulsa Unirse.');history.replaceState(null,'',location.pathname)}}
 $('#title').addEventListener('click',leaveTitle);addEventListener('keydown',e=>{if($('#title').classList.contains('on')&&!e.repeat){e.preventDefault();leaveTitle()}});
 
 /* ---------- controles ---------- */
@@ -1747,7 +1747,13 @@ const olSave=()=>{try{localStorage.setItem('pirineo-nick',olNick);localStorage.s
 const meInfo=()=>{const L=myLook(olSp);return{name:(olNick.trim()||charOf(charId).n).slice(0,14),ch:charId,sp:olSp,lk:[L.jacket,L.accent,L.pants,L.helmet,L.gog,L.ski]}};
 const lkOf=a=>Array.isArray(a)&&a.length===6&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=0xffffff)?{jacket:a[0],accent:a[1],pants:a[2],helmet:a[3],gog:a[4],ski:a[5]}:null;
 function loadPeer(){if(window.Peer)return Promise.resolve();let i=0;return new Promise((ok,ko)=>{const tryNext=()=>{if(i>=PEERJS.length)return ko(new Error('peerjs'));const sc=document.createElement('script');sc.src=PEERJS[i++];sc.onload=()=>window.Peer?ok():tryNext();sc.onerror=tryNext;document.head.appendChild(sc)};tryNext()})}
-const peerOpts=()=>Object.assign({debug:0},window.SNX_PEER||{});
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+const peerOpts=()=>Object.assign({debug:0,config:{iceServers:ICE}},window.SNX_PEER||{});
+// pantalla encendida mientras estás en una partida online
+let WL=null;async function wakeOn(){try{if(!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(_){}}
+function wakeOff(){try{WL&&WL.release()}catch(_){}WL=null}
 const olStatus=(t,bad)=>{const e=$('#olst');e.textContent=t||'';e.style.color=bad?'#ffb4a8':''};
 function courseList(){return[...META.routes.map(r=>['r:'+r.id,r.name+' → '+r.dest,'Rutas clásicas']),...META.pistes.map(p=>['p:'+p.id,p.resortName+' · '+p.name,'Pistas'])]}
 const courseName=v=>{const c=courseList().find(c=>c[0]===v);return c?c[1]:''};
@@ -1757,27 +1763,39 @@ function renderOl(){$('#olname').value=olNick;
   $('#olch').innerHTML=CHARS.map(c=>`<button data-ch="${c.id}" aria-pressed="${c.id===charId}"><i style="background:#${c.jacket.toString(16).padStart(6,'0')};border-color:#${c.helmet.toString(16).padStart(6,'0')}"></i>${esc(c.n)}</button>`).join('');
   document.querySelectorAll('#olsp [data-sp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sp===olSp)));
   const on=NET.on;$('#olA').hidden=on;$('#olB').hidden=!on;if(!on)return;
-  $('#olcd').textContent=NET.code;
+  $('#olcd').textContent=NET.code;$('#olshare').hidden=!NET.host;$('#olcn').textContent=NET.host?'Pásaselo a tus amigos. Mantén el juego abierto en esta pantalla hasta que entren todos.':'Conectado a la partida.';
   $('#olpl').innerHTML=[...NET.players.entries()].map(([id,p])=>{const c=charOf(p.ch);return`<li><i style="background:#${c.jacket.toString(16).padStart(6,'0')}"></i>${esc(p.name)}${id===NET.myId?' (tú)':''}<em>${p.sp==='board'?'Snowboard':'Esquí'}${p.host?' · anfitrión':''}</em></li>`}).join('');
   $('#olH').hidden=!NET.host;
   if(NET.host){const sel=$('#olcourse');if(!sel.options.length){const L=courseList();let h='',g='';for(const[v,n,gr]of L){if(gr!==g){if(g)h+='</optgroup>';h+=`<optgroup label="${esc(gr)}">`;g=gr}h+=`<option value="${v}">${esc(n)}</option>`}sel.innerHTML=h+'</optgroup>'}
     sel.value=NET.course;document.querySelectorAll('#olex [data-x]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.x===NET.ex)));$('#olstart').disabled=NET.phase==='loading'}
   $('#olG').textContent=NET.host?(NET.players.size<2?'Puedes empezar solo o esperar a que se unan tus amigos.':''):'Bajada: '+courseName(NET.course)+' · '+(NET.ex===1?'relieve real':'relieve extremo')+'. Esperando a que el anfitrión empiece la carrera…'}
 function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
-function netReset(msg){try{NET.peer&&NET.peer.destroy()}catch(_){}NET.peer=null;NET.on=false;NET.host=false;NET.hc=null;NET.conns.clear();NET.players.clear();NET.phase='idle';NET.code='';if(NET.racing){NET.racing=false}if(msg!==undefined)olStatus(msg,!!msg)}
+function netReset(msg){wakeOff();try{NET.peer&&NET.peer.destroy()}catch(_){}NET.peer=null;NET.on=false;NET.host=false;NET.hc=null;NET.conns.clear();NET.players.clear();NET.phase='idle';NET.code='';if(NET.racing){NET.racing=false}if(msg!==undefined)olStatus(msg,!!msg)}
 async function olCreate(tries=0){olStatus('Creando la partida…');try{await loadPeer()}catch(_){return olStatus('No se ha podido cargar el sistema de conexión. Comprueba tu conexión a internet.',true)}
-  const code=genCode(),peer=new Peer('snxpir-'+code.toLowerCase(),peerOpts());NET.peer=peer;
-  peer.on('open',id=>{NET.on=true;NET.host=true;NET.code=code;NET.myId=id;NET.players.set(id,Object.assign(meInfo(),{host:true}));olStatus('');renderOl()});
+  hostPeer(genCode(),tries)}
+function hostPeer(code,tries=0,again=false){const peer=new Peer('snxpir-'+code.toLowerCase(),peerOpts());NET.peer=peer;
+  peer.on('open',id=>{const old=NET.myId;NET.on=true;NET.host=true;NET.code=code;NET.myId=id;if(!again||!NET.players.has(id)){if(old&&old!==id)NET.players.delete(old);NET.players.set(id,Object.assign(meInfo(),{host:true}))}olStatus(again?'Sala recuperada.':'');wakeOn();renderOl()});
   peer.on('connection',c=>{c.on('open',()=>{NET.conns.set(c.peer,c)});c.on('data',d=>hostRecv(c.peer,d));c.on('close',()=>netDrop(c.peer));c.on('error',()=>netDrop(c.peer))});
-  peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});
-  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<4){try{peer.destroy()}catch(_){}return olCreate(tries+1)}if(!NET.on){netReset('No se ha podido crear la partida ('+(e.type||'error')+'). Inténtalo de nuevo.');renderOl()}})}
-async function olJoin(){const code=$('#olcode').value.trim().toUpperCase();if(code.length<4)return olStatus('Escribe el código que te ha pasado tu amigo.',true);
+  peer.on('disconnected',()=>{if(NET.peer!==peer)return;setTimeout(()=>{if(NET.peer===peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch(_){}},800)});
+  peer.on('open',()=>{if(NET.peer===peer&&$('#olst').textContent==='Recuperando la sala…')olStatus('')});
+  peer.on('error',e=>{if(again&&e.type==='unavailable-id'){setTimeout(()=>{if(NET.host&&NET.peer===peer){try{peer.destroy()}catch(_){}hostPeer(code,0,true)}},3000);return}
+    if(e.type==='unavailable-id'&&tries<4){try{peer.destroy()}catch(_){}return hostPeer(genCode(),tries+1)}
+    if(!NET.on){netReset('No se ha podido crear la partida ('+(e.type||'error')+'). Inténtalo de nuevo.');renderOl()}})}
+// al volver a la app (por ejemplo, después de mandar el código por WhatsApp) la sala se vuelve a registrar
+function hostRevive(){if(!NET.on||!NET.host||!NET.peer)return;const p=NET.peer;if(p.destroyed){olStatus('Recuperando la sala…');hostPeer(NET.code,0,true)}else if(p.disconnected){olStatus('Recuperando la sala…');try{p.reconnect()}catch(_){hostPeer(NET.code,0,true)}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){hostRevive();if(NET.on)wakeOn()}});
+setInterval(()=>{if(!document.hidden)hostRevive()},4000);
+async function olJoin(){const code=$('#olcode').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,5);$('#olcode').value=code;if(code.length<4)return olStatus('Escribe el código que te ha pasado tu amigo.',true);
   olStatus('Conectando…');try{await loadPeer()}catch(_){return olStatus('No se ha podido cargar el sistema de conexión. Comprueba tu conexión a internet.',true)}
-  const peer=new Peer(peerOpts());NET.peer=peer;let done=false;const to=setTimeout(()=>{if(!done){netReset('No responde ninguna partida con ese código. Comprueba el código o que tu amigo siga en la sala.');renderOl()}},15000);
-  peer.on('open',id=>{NET.myId=id;const c=peer.connect('snxpir-'+code.toLowerCase(),{reliable:true});NET.hc=c;
-    c.on('open',()=>{done=true;clearTimeout(to);NET.on=true;NET.code=code;c.send(Object.assign({t:'hello'},meInfo()));olStatus('');renderOl()});
-    c.on('data',guestRecv);c.on('close',()=>{if(NET.on){const r=NET.racing;netReset('El anfitrión ha cerrado la partida.');if(r)NET.racing=false;if(state==='menu')renderOl()}})});
-  peer.on('error',e=>{if(done&&e.type!=='peer-unavailable')return;clearTimeout(to);done=true;netReset(e.type==='peer-unavailable'?'No existe ninguna partida con ese código.':'No se ha podido conectar ('+(e.type||'error')+').');renderOl()})}
+  const peer=new Peer(peerOpts());NET.peer=peer;let done=false,n=0,to=null;const FAIL='No se encuentra la partida '+code+'. Pide a tu amigo que tenga el juego abierto en la sala, sin cambiar de app, y vuelve a pulsar Unirse.';
+  const tryConn=()=>{if(done||NET.peer!==peer)return;n++;olStatus(n>1?'Buscando la partida '+code+'… (intento '+n+' de 8)':'Conectando…');
+    const c=peer.connect('snxpir-'+code.toLowerCase(),{reliable:true});NET.hc=c;clearTimeout(to);to=setTimeout(()=>{if(done)return;try{c.close()}catch(_){}if(n<8)tryConn();else{done=true;netReset(FAIL);renderOl()}},9000);
+    c.on('open',()=>{if(done)return;done=true;clearTimeout(to);NET.on=true;NET.code=code;c.send(Object.assign({t:'hello'},meInfo()));olStatus('');wakeOn();renderOl()});
+    c.on('data',guestRecv);c.on('close',()=>{if(NET.on&&NET.hc===c){const r=NET.racing;netReset('El anfitrión ha cerrado la partida.');if(r)NET.racing=false;if(state==='menu')renderOl()}})};
+  peer.on('open',id=>{NET.myId=id;tryConn()});
+  peer.on('error',e=>{if(done)return;if(e.type==='peer-unavailable'){clearTimeout(to);if(n<8)setTimeout(tryConn,2500);else{done=true;netReset(FAIL);renderOl()}return}
+    if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){clearTimeout(to);done=true;netReset('No se puede llegar al servidor de conexión. Comprueba tu conexión a internet y vuelve a intentarlo.');renderOl();return}
+    clearTimeout(to);done=true;netReset('No se ha podido conectar ('+(e.type||'error')+').');renderOl()})}
 function netSend(m){if(!NET.on)return;if(NET.host){m.id=m.id||NET.myId;for(const c of NET.conns.values())if(c.open)try{c.send(m)}catch(_){}}else if(NET.hc&&NET.hc.open)try{NET.hc.send(m)}catch(_){}}
 function hostBcastLobby(){netSend({t:'lobby',players:[...NET.players.entries()].map(([id,p])=>[id,{name:p.name,ch:p.ch,sp:p.sp,lk:p.lk||null,host:!!p.host}]),course:NET.course,ex:NET.ex,phase:NET.phase});renderOl()}
 function hostRecv(from,d){if(!d||typeof d!=='object')return;const p=NET.players.get(from);
@@ -1844,6 +1862,11 @@ function netResRows(){const L=[...NET.players.entries()].filter(([id,p])=>p.inRa
 // botones de la pantalla online
 $('#olb').onclick=olOpen;
 $('#olback').onclick=()=>{$('#ol').classList.remove('on');showMenu()};
+$('#olshare').onclick=async()=>{const url=location.origin+location.pathname+'?sala='+NET.code,t='¡Échate una carrera conmigo en SNX Pirineo! Código: '+NET.code;
+  try{if(navigator.share){await navigator.share({title:'SNX Pirineo',text:t,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t+' '+url);olStatus('Enlace copiado: pégaselo a tus amigos.')}catch(_){olStatus(url)}};
+// abrir un enlace de invitación: lleva a la pantalla online con el código ya escrito
+const SALA=(new URLSearchParams(location.search).get('sala')||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,5);
 $('#olcreate').onclick=()=>olCreate();$('#oljoin').onclick=olJoin;$('#olcode').addEventListener('keydown',e=>{if(e.key==='Enter')olJoin()});
 $('#olleave').onclick=()=>{netReset('');renderOl()};
 $('#olstart').onclick=hostStart;
