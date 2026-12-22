@@ -79,7 +79,7 @@ body.touch #rank{bottom:96px}
 #mapb{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:14px;display:none}
 html,body,button,a,.sb,.ov{touch-action:manipulation}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}
 #stk{display:none;position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:6;background:var(--y);color:#141414;border:0;border-radius:999px;padding:14px 26px;font:800 24px/1 "Barlow Condensed";box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:auto}#stk.on{display:block;animation:stkIn .4s cubic-bezier(.2,1.8,.4,1) both}@keyframes stkIn{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
-#pz .row2{display:flex;gap:10px}#pz .row2 .go{flex:1;font-size:20px;white-space:nowrap;padding-left:8px;padding-right:8px}#pz .pzsm{display:grid;grid-template-columns:1fr 1fr;gap:14px}#pz .pzsm .ss{flex-wrap:nowrap}#pz .pzsm .sb{min-width:0;flex:1}
+#pz .row2{display:flex;gap:10px}#pz .row2 .go{flex:1;font-size:20px;white-space:nowrap;padding-left:8px;padding-right:8px}#pz .pzsm{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:12px}#pzcam .sb{padding-left:4px!important;padding-right:4px!important;font-size:14px!important}#pz .pzsm .ss{gap:6px}#pz .pzsm .ss{flex-wrap:nowrap}#pz .pzsm .sb{min-width:0;flex:1}
 .rth{display:flex;align-items:center;gap:14px}.med{display:none}.med:not(.none) span{display:none}.med.oro,.med.plata,.med.bronce,.med.none{display:flex;align-items:center;gap:10px;margin-bottom:2px;animation:popIn .6s cubic-bezier(.2,1.8,.4,1) both}
 .med i{font-style:normal;font-size:clamp(46px,8vw,72px);line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}.med span{font:800 clamp(22px,3.4vw,30px)/1 "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}
 .med.oro span{color:#f6c400}.med.plata span{color:#d7dde6}.med.bronce span{color:#e0915a}.med.none span{color:rgba(255,255,255,.55);font-size:16px;white-space:nowrap}
@@ -236,7 +236,7 @@ h1.logo.sm{margin:0 0 6px 4px;flex:none}h1.logo.sm .snx{font-size:58px;-webkit-t
 /* pausa */
 #mute{display:none!important}
 #pzb{position:absolute;top:234px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--glass);pointer-events:auto;display:grid;place-items:center}
-#pzmus .sb{min-width:0;flex:1 1 auto;padding-left:10px;padding-right:10px}#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+#pzmus .sb,#pzcam .sb,#pzsnd .sb{min-width:0;flex:1 1 auto;padding-left:10px;padding-right:10px}#pz .card{max-width:640px;margin:6vh auto 0}#pz .go{margin-top:10px}#pz .go.alt{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
 .card.cols{display:flex;gap:22px;flex-wrap:wrap}.card.cols .mcol{flex:1 1 240px}
 /* joystick */
 #joy{position:absolute;left:0;bottom:0;width:44%;height:58%;pointer-events:auto;touch-action:none;display:none}
@@ -277,7 +277,7 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tap #tc .gud,body.ctl-tilt #
   body.touch #mute{top:158px;bottom:auto;right:max(8px,env(safe-area-inset-right));padding:5px 12px;min-height:34px;font-size:13px}
   #pzb{top:158px;right:max(8px,env(safe-area-inset-right));width:44px;height:44px}
   #joy .base{width:116px;height:116px;margin:-58px 0 0 -58px}#joy .knob{width:54px;height:54px;margin:-27px 0 0 -27px}
-  #pz .card{margin:0 auto}#pz .go{margin-top:8px}#pz .row2 .go{font-size:17px}#pzt{font-size:40px!important}#pzmn{display:none}#pz .pzsm .sb{font-size:16px;padding:6px 8px;min-height:38px}#pzn{font-size:11px;line-height:1.3;margin-top:6px}#pzmus{flex-wrap:nowrap}#pzmus .sb{font-size:14px;padding:6px 8px;min-height:38px}#pzmn{margin-top:6px}
+  #pz .card{margin:0 auto}#pz .go{margin-top:8px}#pz .row2 .go{font-size:17px}#pzt{font-size:40px!important}#pzmn{display:none}#pz .pzsm .sb{font-size:16px;padding:6px 8px;min-height:38px}#pzn{font-size:11px;line-height:1.3;margin-top:6px}#pzmus{flex-wrap:nowrap}#pzmus .sb,#pzcam .sb{font-size:14px;padding:6px 8px;min-height:38px}#pzmn{margin-top:6px}
   #shop .card.shc{gap:12px;padding:10px 14px;max-width:none}.shl{gap:4px}.shl h1{font-size:30px!important}.cash{font-size:22px}#shopc{max-height:calc(var(--app-h,100vh) - 170px);aspect-ratio:auto;flex:1;min-height:0}.shl .go{margin-top:4px}
   #shlist{max-height:calc(var(--app-h,100vh) - 150px)}.sw{width:38px;height:38px}.it{padding:6px 10px}.it h3{font-size:18px}#shn{display:none}.shopb{padding:4px 10px;min-height:40px;font-size:11px}.shopb b{font-size:16px}
   #ol .card{margin:0 auto}#ol .go{margin-top:8px;min-height:44px;padding:8px;font-size:20px}.olcode{font-size:34px}#ol .sub{display:none}.chs{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.chs button{min-height:40px;padding:4px 0;font-size:11px}.chs i{width:22px;height:22px}
@@ -361,7 +361,8 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tap #tc .gud,body.ctl-tilt #
     </div>
     <div class="mcol">
       <div class="pzsm"><div><h2>Sonido</h2><div class="ss" id="pzsnd"><button class="sb" data-snd="1">Sí</button><button class="sb" data-snd="0">No</button></div></div>
-      <div><h2>Música</h2><div class="ss" id="pzmus"><button class="sb" data-mu="rock">Sí</button><button class="sb" data-mu="off">No</button></div></div></div>
+      <div><h2>Música</h2><div class="ss" id="pzmus"><button class="sb" data-mu="rock">Sí</button><button class="sb" data-mu="off">No</button></div></div>
+      <div><h2>Cámara</h2><div class="ss" id="pzcam"><button class="sb" data-cam="near">Cerca</button><button class="sb" data-cam="far">Lejos</button></div></div></div>
       <p class="note" id="pzmn"></p>
       <div id="pzc"><h2>Controles</h2><div class="ss" id="pzctl"><button class="sb" data-c="joy">Joystick</button><button class="sb" data-c="arr">Flechas</button><button class="sb" data-c="tilt">Inclinación</button><button class="sb" data-c="tap">Toque</button></div>
         <p class="note" id="pzn"></p></div>
@@ -511,7 +512,7 @@ const realH=y=>RG.base+(y-RG.base)/RG.ex;
 /* ---------- three ---------- */
 const cv=$('#c');
 const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-ren.setPixelRatio(Math.min(devicePixelRatio,2));
+ren.setPixelRatio(Math.min(devicePixelRatio,('ontouchstart' in window||navigator.maxTouchPoints>0)?1.5:2));
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.0;
 const LIN=c=>new THREE.Color(c).convertSRGBToLinear();
 const scene=new THREE.Scene();
@@ -581,7 +582,7 @@ function buildFar(){
 const PN=FS/FST+1;
 const fineG=new THREE.BufferGeometry();
 {const idx=new Uint32Array((PN-1)*(PN-1)*6);let p=0;for(let j=0;j<PN-1;j++)for(let i=0;i<PN-1;i++){const a=j*PN+i,b=a+1,c=a+PN,d=c+1;idx[p++]=a;idx[p++]=c;idx[p++]=b;idx[p++]=b;idx[p++]=c;idx[p++]=d}
- fineG.setIndex(new THREE.BufferAttribute(idx,1));fineG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(PN*PN*3),3));fineG.setAttribute('color',new THREE.BufferAttribute(new Float32Array(PN*PN*3),3));fineG.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(PN*PN*2),2))}
+ fineG.setIndex(new THREE.BufferAttribute(idx,1));fineG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(PN*PN*3),3));fineG.setAttribute('color',new THREE.BufferAttribute(new Float32Array(PN*PN*3),3));fineG.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(PN*PN*2),2));fineG.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(PN*PN*3),3))}
 const fine=new THREE.Mesh(fineG,LM(0xffffff,{vertexColors:true,roughness:.72,normalMap:snowN,normalScale:new THREE.Vector2(.55,.55)}));fine.receiveShadow=true;fine.frustumCulled=false;scene.add(fine);
 let PC={x:1e9,z:1e9},treeIM=[],rockIM=null,TGRID=new Map();
 function mergeG(list){let n=0;const L=list.map(g=>{const q=g.index?g.toNonIndexed():g;n+=q.attributes.position.count;return q});const pos=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;
@@ -606,20 +607,21 @@ const TREES=(()=>{const fol=LM(0xffffff,{roughness:.95}),snow=LM(0xf3f7fb,{rough
   return out})();
 const rockG=(()=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+vn(x*2.1+3,z*2.3+y)*.28;p.setXYZ(i,x*k,y*k*.8,z*k)}const q=g.toNonIndexed();q.computeVertexNormals();const nn=q.attributes.normal,pp=q.attributes.position,c=new Float32Array(nn.count*3),rc=LIN(0x76747a),sc=LIN(0xf1f5fa);for(let i=0;i<nn.count;i++){const f=(i/3|0)*3,ny=(nn.getY(f)+nn.getY(f+1)+nn.getY(f+2))/3,sn=ny+vn(pp.getX(f)*3,pp.getZ(f)*3)*.25>.58?1:0,col=sn?sc:rc;c[i*3]=col.r;c[i*3+1]=col.g;c[i*3+2]=col.b}q.setAttribute('color',new THREE.BufferAttribute(c,3));return q})(),rockM=LM(0xffffff,{vertexColors:true,roughness:.9});
 const dm=new THREE.Object3D();
-function patch(cx,cz){
-  cx=Math.round(cx/64)*64;cz=Math.round(cz/64)*64;PC={x:cx,z:cz};
-  const pos=fineG.attributes.position.array,col=fineG.attributes.color.array,x0=cx-FS/2,z0=cz-FS/2;
-  const uv=fineG.attributes.uv.array;for(let j=0;j<PN;j++)for(let i=0;i<PN;i++){const k=(j*PN+i)*3,x=x0+i*FST,z=z0+j*FST;pos[k]=x;pos[k+1]=H(x,z);pos[k+2]=z;uv[(j*PN+i)*2]=x/7;uv[(j*PN+i)*2+1]=z/7}
-  fineG.attributes.position.needsUpdate=true;fineG.attributes.uv.needsUpdate=true;fineG.computeVertexNormals();
-  const nr=fineG.attributes.normal.array;for(let v=0;v<PN*PN;v++)tcol(realH(pos[v*3+1]),nr[v*3+1],pos[v*3],pos[v*3+2],col,v*3);
-  for(let j=3;j<PN-3;j++)for(let i=3;i<PN-3;i++){const v=j*PN+i,lap=(pos[(v-3)*3+1]+pos[(v+3)*3+1]+pos[(v-3*PN)*3+1]+pos[(v+3*PN)*3+1]-4*pos[v*3+1])/144,ao=1-Math.max(-.08,Math.min(.32,lap*40));col[v*3]*=ao;col[v*3+1]*=ao;col[v*3+2]*=ao}
-  fineG.attributes.color.needsUpdate=true;fineG.computeBoundingSphere();
-  farU.uP.value.set(cx,cz,FS/2-130);
+// El terreno cercano (640 m) se rehace al avanzar. Para que no haya tirones, el trabajo se reparte entre
+// varios fotogramas mientras juegas (patchGen) y al final se cambia de golpe (patchApply).
+const PJB={pos:new Float32Array(PN*PN*3),uv:new Float32Array(PN*PN*2),col:new Float32Array(PN*PN*3),nr:new Float32Array(PN*PN*3)};
+function* patchGen(cx,cz){
+  cx=Math.round(cx/64)*64;cz=Math.round(cz/64)*64;const out={cx,cz,T:[],R:[],TG:new Map()};
+  const pos=PJB.pos,col=PJB.col,uv=PJB.uv,nr=PJB.nr,x0=cx-FS/2,z0=cz-FS/2;
+  for(let j=0;j<PN;j++){for(let i=0;i<PN;i++){const k=(j*PN+i)*3,x=x0+i*FST,z=z0+j*FST;pos[k]=x;pos[k+1]=H(x,z);pos[k+2]=z;uv[(j*PN+i)*2]=x/7;uv[(j*PN+i)*2+1]=z/7}if(j%6===5)yield}
+  for(let j=0;j<PN;j++){for(let i=0;i<PN;i++){const v=j*PN+i,hl=pos[(i>0?v-1:v)*3+1],hr=pos[(i<PN-1?v+1:v)*3+1],hu=pos[(j>0?v-PN:v)*3+1],hd=pos[(j<PN-1?v+PN:v)*3+1],
+      sx=(i>0&&i<PN-1?2:1)*FST,sz=(j>0&&j<PN-1?2:1)*FST,nx=-(hr-hl)/sx,nz=-(hd-hu)/sz,l=Math.hypot(nx,1,nz);nr[v*3]=nx/l;nr[v*3+1]=1/l;nr[v*3+2]=nz/l;
+      tcol(realH(pos[v*3+1]),nr[v*3+1],pos[v*3],pos[v*3+2],col,v*3)}if(j%10===9)yield}
+  for(let j=3;j<PN-3;j++){for(let i=3;i<PN-3;i++){const v=j*PN+i,lap=(pos[(v-3)*3+1]+pos[(v+3)*3+1]+pos[(v-3*PN)*3+1]+pos[(v+3*PN)*3+1]-4*pos[v*3+1])/144,ao=1-Math.max(-.08,Math.min(.32,lap*40));col[v*3]*=ao;col[v*3+1]*=ao;col[v*3+2]*=ao}if(j%20===19)yield}
   // árboles y rocas
-  treeIM.forEach(m=>{scene.remove(m);m.dispose&&m.dispose()});treeIM=[];if(rockIM){scene.remove(rockIM);rockIM.dispose&&rockIM.dispose();rockIM=null}
-  TGRID=new Map();const T=[],R=[];
+  const T=out.T,R=out.R,TGRID=out.TG;
   // cuadrícula fija en el mundo (no depende del trozo de terreno cargado): árboles y rocas no cambian de sitio al avanzar
-  const GS=9;for(let gj=Math.ceil((z0+6)/GS);gj*GS<z0+FS-6;gj++)for(let gi=Math.ceil((x0+6)/GS);gi*GS<x0+FS-6;gi++){
+  const GS=9;for(let gj=Math.ceil((z0+6)/GS);gj*GS<z0+FS-6;gj++){if(gj%3===0)yield;for(let gi=Math.ceil((x0+6)/GS);gi*GS<x0+FS-6;gi++){
     const r=hs(gi*3+7,gj*5+1),px=gi*GS+(hs(gi,gj+99)-.5)*7.5,pz=gj*GS+(hs(gi+55,gj)-.5)*7.5;
     if(GR){const q=gq(px,pz);if(q&&q.d<GR.hw+q.m*.55)continue}
     const h=H(px,pz),dx=(H(px+3,pz)-H(px-3,pz))/6,dz=(H(px,pz+3)-H(px,pz-3))/6,sl=Math.hypot(dx,dz);
@@ -637,15 +639,31 @@ function patch(cx,cz){
     if(nearCourse(px,pz)<(COURSE&&COURSE.tw?COURSE.tw/2+12:0)||nearBuilt(px,pz))continue;
     const u=hs(gi+11,gj-7),pine=sm(1450,1800,ra),edge=forest*glade<.35;let sp=u<.025?3:(edge&&u<.35)||u<.12?2:hs(gi-3,gj+17)<pine?1:0;
     const sc=sp===2?.7+hs(gi+3,gj+3)*.6:.75+hs(gi+3,gj+3)*.6,M=TREES[sp];
-    const t={x:px,z:pz,y:h-.3,s:sc,sp,ry:hs(gi+9,gj+2)*TAU,sy:.85+hs(gi,gj+7)*.35,lean:(hs(gi+1,gj+1)-.5)*.06};t.r=M.r*sc+.1;t.top=t.y+M.h*sc*t.sy;T.push(t);const kk=Math.floor(px/20)+','+Math.floor(pz/20);if(!TGRID.has(kk))TGRID.set(kk,[]);TGRID.get(kk).push(t)}
+    const t={x:px,z:pz,y:h-.3,s:sc,sp,ry:hs(gi+9,gj+2)*TAU,sy:.85+hs(gi,gj+7)*.35,lean:(hs(gi+1,gj+1)-.5)*.06};t.r=M.r*sc+.1;t.top=t.y+M.h*sc*t.sy;T.push(t);const kk=Math.floor(px/20)+','+Math.floor(pz/20);if(!TGRID.has(kk))TGRID.set(kk,[]);TGRID.get(kk).push(t)}}
+  // rocas sólidas: entran en la misma rejilla de choques que los árboles
+  for(const q of R){const t={x:q.x,z:q.z,y:q.y,rock:true,r:q.s*1.1,top:q.y+q.s*.55};const kk=Math.floor(q.x/20)+','+Math.floor(q.z/20);if(!TGRID.has(kk))TGRID.set(kk,[]);TGRID.get(kk).push(t)}
+  return out}
+function patchApply(o){PC={x:o.cx,z:o.cz};
+  fineG.attributes.position.array.set(PJB.pos);fineG.attributes.uv.array.set(PJB.uv);fineG.attributes.color.array.set(PJB.col);fineG.attributes.normal.array.set(PJB.nr);
+  for(const a of['position','uv','color','normal'])fineG.attributes[a].needsUpdate=true;fineG.computeBoundingSphere();
+  farU.uP.value.set(o.cx,o.cz,FS/2-130);
+  treeIM.forEach(m=>{scene.remove(m);m.dispose&&m.dispose()});treeIM=[];if(rockIM){scene.remove(rockIM);rockIM.dispose&&rockIM.dispose();rockIM=null}
+  TGRID=o.TG;const T=o.T,R=o.R;
   const tc=new THREE.Color();TREES.forEach((M,k)=>{const L=T.filter(t=>t.sp===k);if(!L.length)return;const base=new THREE.Color(M.col||0xffffff);
     for(const[g,m,vary]of M.parts){const im=new THREE.InstancedMesh(g,m,L.length);im.castShadow=true;im.receiveShadow=true;
       L.forEach((t,i)=>{dm.position.set(t.x,t.y,t.z);dm.rotation.set(t.lean,t.ry,t.lean*.7);dm.scale.set(t.s,t.s*t.sy,t.s);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);
         if(vary&&im.setColorAt){const v=.78+hs(i,3+k)*.44,w=.92+hs(i,5+k)*.16;tc.copy(base).multiplyScalar(v);tc.g*=w;im.setColorAt(i,tc.convertSRGBToLinear())}});scene.add(im);treeIM.push(im)}});
-  // rocas sólidas: entran en la misma rejilla de choques que los árboles
-  for(const q of R){const t={x:q.x,z:q.z,y:q.y,rock:true,r:q.s*1.1,top:q.y+q.s*.55};const kk=Math.floor(q.x/20)+','+Math.floor(q.z/20);if(!TGRID.has(kk))TGRID.set(kk,[]);TGRID.get(kk).push(t)}
   if(R.length){rockIM=new THREE.InstancedMesh(rockG,rockM,R.length);rockIM.castShadow=true;rockIM.receiveShadow=true;R.forEach((r,i)=>{dm.position.set(r.x,r.y-r.s*.12,r.z);dm.rotation.set(r.x,r.z,0);dm.scale.set(r.s*1.3,r.s*.7,r.s);dm.updateMatrix();rockIM.setMatrixAt(i,dm.matrix)});scene.add(rockIM)}
 }
+let PJ=null;
+function patch(cx,cz){PJ=null;const g=patchGen(cx,cz);let r;do r=g.next();while(!r.done);patchApply(r.value)}
+// en cada fotograma: si te alejas del centro, prepara el siguiente trozo centrado por delante de ti, poco a poco
+function patchTick(){const dx=P.x-PC.x,dz=P.z-PC.z,far=Math.max(Math.abs(dx),Math.abs(dz));
+  if(!PJ&&far>80){const ax=P.x+(P.vx||0)*2.5,az=P.z+(P.vz||0)*2.5;PJ={it:patchGen(ax,az),cx:ax,cz:az}}
+  if(!PJ)return;
+  if(far>250){patch(P.x,P.z);return} // te has ido demasiado lejos: se termina de golpe
+  const t0=performance.now();while(performance.now()-t0<5){const r=PJ.it.next();if(r.done){const o=r.value;PJ=null;
+    if(Math.max(Math.abs(P.x-o.cx),Math.abs(P.z-o.cz))<230)patchApply(o);break}}}
 
 /* ---------- recorrido (ruta, pista o freeride) ---------- */
 // estado de la partida online (ver más abajo)
@@ -1547,13 +1565,16 @@ const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toF
 
 /* ---------- cámara ---------- */
 const v3=new THREE.Vector3();
+// cámara: «Cerca» (por defecto) va justo detrás del rider; «Lejos» es la vista abierta de siempre
+let CAMV=(()=>{try{return localStorage.getItem('pirineo-cam')||'near'}catch(_){return 'near'}})();
+function setCam(v){CAMV=v==='far'?'far':'near';try{localStorage.setItem('pirineo-cam',CAMV)}catch(_){}}
 function updCam(dt,snap){
-  const sp=Math.hypot(P.vx,P.vz),para=sport==='para',dir=para||sp<2?P.yaw:Math.atan2(P.vx,P.vz);
-  camA+=wrap(dir-camA)*(snap?1:1-Math.exp(-3*dt));
-  const dist=para?14:11+Math.min(sp,60)*.12,hh=para?3.5:6.5+Math.min(sp,60)*.03,tx=P.x-Math.sin(camA)*dist,tz=P.z-Math.cos(camA)*dist;let ty=P.y+hh;ty=Math.max(ty,H(tx,tz)+3);
+  const sp=Math.hypot(P.vx,P.vz),para=sport==='para',dir=para||sp<2?P.yaw:Math.atan2(P.vx,P.vz),near=CAMV==='near';
+  camA+=wrap(dir-camA)*(snap?1:1-Math.exp(-(near?4:3)*dt));
+  const s6=Math.min(sp,60),dist=near?(para?7:4.3+s6*.04):(para?14:11+s6*.12),hh=near?(para?1.9:2.1+s6*.01):(para?3.5:6.5+s6*.03),tx=P.x-Math.sin(camA)*dist,tz=P.z-Math.cos(camA)*dist;let ty=P.y+hh;ty=Math.max(ty,H(tx,tz)+3);
   v3.set(tx,ty,tz);if(snap)cam.position.copy(v3);else cam.position.lerp(v3,1-Math.exp(-6*dt));
   if(SHK>0){SHK=Math.max(0,SHK-dt*1.6);cam.position.x+=(Math.random()-.5)*SHK;cam.position.y+=(Math.random()-.5)*SHK;cam.position.z+=(Math.random()-.5)*SHK}
-  cam.lookAt(P.x+Math.sin(camA)*16,P.y+(para?-2.5:-.5),P.z+Math.cos(camA)*16);
+  cam.lookAt(P.x+Math.sin(camA)*16,P.y+(near?(para?-1:.6):(para?-2.5:-.5)),P.z+Math.cos(camA)*16);
   const f=64+Math.min(sp,60)*.38+(key.b&&BOOST>0?12:0)+(P.sup?10:0);if(Math.abs(cam.fov-f)>.1){cam.fov+=(f-cam.fov)*.05;cam.updateProjectionMatrix()}}
 
 /* ---------- mapas ---------- */
@@ -1731,6 +1752,7 @@ addEventListener('keydown',e=>{if(KM[e.code]){key[KM[e.code]]=1;if(state!=='menu
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyB')key.b=1;
   if(e.code==='KeyR'&&!NET.racing&&(state==='play'||state==='result'||state==='fin'))startRun();
   if(e.code==='KeyM'&&state==='play'&&COURSE.kind==='free')$('#mapb').click();
+  if(e.code==='KeyC'&&PAUSABLE.includes(state)){setCam(CAMV==='near'?'far':'near');return}
   if(e.code==='KeyP'){state==='paused'?resumeGame():pauseGame()}
   if(e.code==='Escape'&&$('#shop').classList.contains('on')){closeShop();return}
   if(e.code==='Escape'){if($('#big').classList.contains('on')){closeBig();if(state==='pause')state='play'}else if(state==='paused')resumeGame();else if(PAUSABLE.includes(state))pauseGame();else if(state!=='menu')showMenu()}});
@@ -1755,17 +1777,19 @@ function pauseGame(){if(!PAUSABLE.includes(state))return;PZprev=state;PZt=perfor
 function resumeGame(){if(state!=='paused')return;if(NET.racing&&PZprev==='play'&&!NET.at)T+=(performance.now()-PZt)/1000;if(CTL==='tilt')tiltOn();tilt0=null;$('#pz').classList.remove('on');for(const k in key)key[k]=0;state=PZprev||'play';clock.getDelta();try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}}
 function renderPause(){$('#pzs').textContent=COURSE?(COURSE.kind==='free'?COURSE.name:COURSE.name+' → '+COURSE.dest)+' · '+fmt(T+PEN):'';
   document.querySelectorAll('#pzsnd [data-snd]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.snd==='1')!==muted)));
+  document.querySelectorAll('#pzcam [data-cam]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cam===CAMV)));
   document.querySelectorAll('#pzmus [data-mu]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mu===MUS)));
   $('#pzmn').textContent=MUS==='rock'?'Música rock compuesta para el juego.':'';$('#pzre').hidden=!!NET.racing;$('#pzv').hidden=sport==='para'||PZprev!=='play';
   $('#pzc').hidden=!TOUCH;document.querySelectorAll('#pzctl [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===CTL)));
   $('#pzn').textContent=(CTL==='joy'?'Joystick a la izquierda: gira de lado a lado, empuja arriba para agacharte y abajo para frenar.':CTL==='arr'?'Flechas para girar a la izquierda; agacharse, frenar, turbo y salto a la derecha.':CTL==='tap'?'Mantén el dedo en la mitad izquierda para girar a la izquierda y en la derecha para girar a la derecha. Sin tocar, vas agachado a toda velocidad; con los dos lados a la vez, frenas.':(tiltMsg||'Inclina el móvil como un volante para girar. La posición en la que lo tengas al reanudar es el centro.'))+' En el aire, desliza el dedo hacia un lado para girar sobre ti mismo, o arriba y abajo para dar mortales.';
-  $('#pzk').textContent=TOUCH?'':'Teclado: A/D girar, W agacharse, S frenar, Espacio saltar, Shift turbo. P o Esc: pausa.'}
+  $('#pzk').textContent=TOUCH?'':'Teclado: A/D girar, W agacharse, S frenar, Espacio saltar, Shift turbo. C: cámara. P o Esc: pausa.'}
 $('#pzb').onclick=pauseGame;$('#pzr').onclick=()=>{resumeGame();musTick()};
 $('#pzm').textContent='Volver al menú';$('#pzm').onclick=()=>{$('#pz').classList.remove('on');$('#stk').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}showMenu()};
 $('#pzre').onclick=()=>{$('#pz').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}startRun()};
 $('#pzv').onclick=()=>{resumeGame();backToTrack();musTick()};
 $('#stk').onclick=e=>{e.stopPropagation();backToTrack()};$('#stk').addEventListener('pointerdown',e=>e.stopPropagation());
 $('#pzsnd').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;muted=b.dataset.snd==='0';$('#mute').textContent='Sonido: '+(muted?'no':'sí');renderPause()};
+$('#pzcam').onclick=e=>{const b=e.target.closest('[data-cam]');if(!b)return;setCam(b.dataset.cam);renderPause()};
 $('#pzmus').onclick=e=>{const b=e.target.closest('[data-mu]');if(!b)return;MUS=b.dataset.mu;try{localStorage.setItem('pirineo-mus',MUS)}catch(_){}renderPause()};
 $('#pzctl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCtl(b.dataset.c)};
 /* ---------- carreras online: WebRTC entre los móviles con PeerJS ----------
@@ -1981,7 +2005,7 @@ function loop(){
   else if(state==='paused'){}
   else{const a=tt*.05,r=70;cam.position.set(P.x+Math.sin(a)*r,P.y+26,P.z+Math.cos(a)*r);cam.position.y=Math.max(cam.position.y,H(cam.position.x,cam.position.z)+10);cam.lookAt(P.x,P.y+4,P.z);if(cam.fov!==62){cam.fov=62;cam.updateProjectionMatrix()}}
   if(state==='count'||state==='menu'){PL.root.position.set(P.x,P.y,P.z);PL.yawG.rotation.y=P.yaw}
-  if(Math.abs(P.x-PC.x)>150||Math.abs(P.z-PC.z)>150)patch(P.x,P.z);
+  patchTick();
   if(HELI&&HELI.ph===5&&state!=='heli'&&state!=='paused')upHeli(dt);
   if(NET.racing)netTick(dt);
   upLifts(dt);for(const t of THERM){const hh=t.top-t.y;t.rs.forEach((r,i)=>{r.position.set(t.x,t.y+((tt*30+i*hh/4)%hh),t.z)})}
