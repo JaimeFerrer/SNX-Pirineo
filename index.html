@@ -1074,14 +1074,14 @@ const RBN=40,rbP=new Float32Array(RBN*2*3),rbC=new Float32Array(RBN*2*4),rbG=new
 rbG.setAttribute('position',new THREE.BufferAttribute(rbP,3));rbG.setAttribute('rgba',new THREE.BufferAttribute(rbC,4));{const ix=[];for(let i=0;i<RBN-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}rbG.setIndex(ix)}
 const rbMesh=new THREE.Mesh(rbG,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute vec4 rgba;varying vec4 vC;void main(){vC=rgba;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec4 vC;void main(){gl_FragColor=vC;}'}));rbMesh.frustumCulled=false;scene.add(rbMesh);
 const rbA=new THREE.Color(),rbB=new THREE.Color(),rbT=new THREE.Color();
-function upRibbon(dt){const sp=Math.hypot(P.vx||0,P.vz||0),on=(state==='play'||state==='fin')&&sport!=='para'&&(sp>17||(key.b&&BOOST>0)||P.sup||!P.ground);
+function upRibbon(dt){const sp=Math.hypot(P.vx||0,P.vz||0),on=(state==='play'||state==='fin')&&sport!=='para'&&P.ground&&(sp>17||(key.b&&BOOST>0));
   const it=P.sup?1:key.b&&BOOST>0?.9:!P.ground?.75:Math.min(.6,(sp-17)/25+.25);
-  if(on){const h=RB[0];if(!h||Math.hypot(P.x-h.x,P.z-h.z,P.y-h.y)>.35)RB.unshift({x:P.x,y:P.y+.12,z:P.z,i:it});if(RB.length>RBN)RB.length=RBN}
+  if(on){const h=RB[0];if(!h||Math.hypot(P.x-h.x,P.z-h.z)>.35)RB.unshift({x:P.x,y:H(P.x,P.z)+.05,z:P.z,i:it});if(RB.length>RBN)RB.length=RBN}
   for(const q of RB)q.i*=Math.exp(-(on?1.1:4)*dt);while(RB.length&&RB[RB.length-1].i<.02)RB.pop();
   const L=myLook(sport);rbA.setHex(L.accent);rbB.setHex(L.jacket);
   for(let k=0;k<RBN;k++){const q=RB[Math.min(k,RB.length-1)]||{x:P.x,y:P.y,z:P.z,i:0},n=RB[Math.min(k+1,RB.length-1)]||q;let dx=q.x-n.x,dz=q.z-n.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
-    const f=k/(RBN-1),w=(.55-.4*f)*(P.sup?1.5:1),a=k<RB.length?q.i*(1-f):0;rbP[k*6]=q.x+dz*w;rbP[k*6+1]=q.y;rbP[k*6+2]=q.z-dx*w;rbP[k*6+3]=q.x-dz*w;rbP[k*6+4]=q.y;rbP[k*6+5]=q.z+dx*w;
-    if(P.sup)rbT.setHSL((tt*.8+f)%1,.9,.55);else rbT.copy(rbA).lerp(rbB,f);for(const o of[0,4]){rbC[k*8+o]=rbT.r;rbC[k*8+o+1]=rbT.g;rbC[k*8+o+2]=rbT.b;rbC[k*8+o+3]=a*.85}}
+    const f=k/(RBN-1),w=.09-.06*f,a=k<RB.length?q.i*(1-f):0;rbP[k*6]=q.x+dz*w;rbP[k*6+1]=q.y;rbP[k*6+2]=q.z-dx*w;rbP[k*6+3]=q.x-dz*w;rbP[k*6+4]=q.y;rbP[k*6+5]=q.z+dx*w;
+    if(P.sup)rbT.setHSL((tt*.8+f)%1,.9,.55);else rbT.copy(rbA).lerp(rbB,f);for(const o of[0,4]){rbC[k*8+o]=rbT.r;rbC[k*8+o+1]=rbT.g;rbC[k*8+o+2]=rbT.b;rbC[k*8+o+3]=a*.6}}
   rbG.attributes.position.needsUpdate=true;rbG.attributes.rgba.needsUpdate=true;rbMesh.visible=RB.length>1}
 /* ---------- telesillas ---------- */
 let LIFTS=[];
