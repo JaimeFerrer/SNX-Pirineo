@@ -1741,16 +1741,19 @@ $('#pzctl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCtl(b.datas
 /* ---------- carreras online: WebRTC entre los móviles con PeerJS ----------
    Quien crea la partida hace de anfitrión: los demás se conectan a él con el código y él reenvía a todos la posición de cada uno.
    El servidor público de PeerJS solo sirve para que los móviles se encuentren; la carrera va directa entre ellos. */
-const PEERJS=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+/* La conexión va por un servidor público de mensajes (MQTT por WebSocket seguro, puerto 443 u 8084/8884).
+   Funciona igual con wifi o datos y entre iPhone y Android, porque los móviles no necesitan verse entre sí.
+   El anfitrión escucha en todos los servidores a la vez; quien se une usa el primero que le contesta. */
+const MQTTJS=['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'];
+const BROKERS=()=>window.SNX_MQTT||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const TOP=c=>'snxpirineo/v2/'+c;
 let olNick='',olSp='ski';try{olNick=localStorage.getItem('pirineo-nick')||'';olSp=localStorage.getItem('pirineo-olsp')||'ski'}catch(_){}
 const olSave=()=>{try{localStorage.setItem('pirineo-nick',olNick);localStorage.setItem('pirineo-char',charId);localStorage.setItem('pirineo-olsp',olSp)}catch(_){}};
 const meInfo=()=>{const L=myLook(olSp);return{name:(olNick.trim()||charOf(charId).n).slice(0,14),ch:charId,sp:olSp,lk:[L.jacket,L.accent,L.pants,L.helmet,L.gog,L.ski]}};
 const lkOf=a=>Array.isArray(a)&&a.length===6&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=0xffffff)?{jacket:a[0],accent:a[1],pants:a[2],helmet:a[3],gog:a[4],ski:a[5]}:null;
-function loadPeer(){if(window.Peer)return Promise.resolve();let i=0;return new Promise((ok,ko)=>{const tryNext=()=>{if(i>=PEERJS.length)return ko(new Error('peerjs'));const sc=document.createElement('script');sc.src=PEERJS[i++];sc.onload=()=>window.Peer?ok():tryNext();sc.onerror=tryNext;document.head.appendChild(sc)};tryNext()})}
-const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
-  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
-  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
-const peerOpts=()=>Object.assign({debug:0,config:{iceServers:ICE}},window.SNX_PEER||{});
+function loadNet(){if(window.mqtt)return Promise.resolve();let i=0;return new Promise((ok,ko)=>{const tryNext=()=>{if(i>=MQTTJS.length)return ko(new Error('mqtt'));const sc=document.createElement('script');sc.src=MQTTJS[i++];sc.onload=()=>window.mqtt?ok():tryNext();sc.onerror=tryNext;document.head.appendChild(sc)};tryNext()})}
+const rid=n=>{const A='abcdefghijkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<n;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
+function mqConn(url){return mqtt.connect(url,{clientId:'snx_'+rid(10),clean:true,keepalive:20,reconnectPeriod:1500,connectTimeout:8000,protocolVersion:4})}
 // pantalla encendida mientras estás en una partida online
 let WL=null;async function wakeOn(){try{if(!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(_){}}
 function wakeOff(){try{WL&&WL.release()}catch(_){}WL=null}
@@ -1770,32 +1773,38 @@ function renderOl(){$('#olname').value=olNick;
     sel.value=NET.course;document.querySelectorAll('#olex [data-x]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.x===NET.ex)));$('#olstart').disabled=NET.phase==='loading'}
   $('#olG').textContent=NET.host?(NET.players.size<2?'Puedes empezar solo o esperar a que se unan tus amigos.':''):'Bajada: '+courseName(NET.course)+' · '+(NET.ex===1?'relieve real':'relieve extremo')+'. Esperando a que el anfitrión empiece la carrera…'}
 function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
-function netReset(msg){wakeOff();try{NET.peer&&NET.peer.destroy()}catch(_){}NET.peer=null;NET.on=false;NET.host=false;NET.hc=null;NET.conns.clear();NET.players.clear();NET.phase='idle';NET.code='';if(NET.racing){NET.racing=false}if(msg!==undefined)olStatus(msg,!!msg)}
-async function olCreate(tries=0){olStatus('Creando la partida…');try{await loadPeer()}catch(_){return olStatus('No se ha podido cargar el sistema de conexión. Comprueba tu conexión a internet.',true)}
-  hostPeer(genCode(),tries)}
-function hostPeer(code,tries=0,again=false){const peer=new Peer('snxpir-'+code.toLowerCase(),peerOpts());NET.peer=peer;
-  peer.on('open',id=>{const old=NET.myId;NET.on=true;NET.host=true;NET.code=code;NET.myId=id;if(!again||!NET.players.has(id)){if(old&&old!==id)NET.players.delete(old);NET.players.set(id,Object.assign(meInfo(),{host:true}))}olStatus(again?'Sala recuperada.':'');wakeOn();renderOl()});
-  peer.on('connection',c=>{c.on('open',()=>{NET.conns.set(c.peer,c)});c.on('data',d=>hostRecv(c.peer,d));c.on('close',()=>netDrop(c.peer));c.on('error',()=>netDrop(c.peer))});
-  peer.on('disconnected',()=>{if(NET.peer!==peer)return;setTimeout(()=>{if(NET.peer===peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch(_){}},800)});
-  peer.on('open',()=>{if(NET.peer===peer&&$('#olst').textContent==='Recuperando la sala…')olStatus('')});
-  peer.on('error',e=>{if(again&&e.type==='unavailable-id'){setTimeout(()=>{if(NET.host&&NET.peer===peer){try{peer.destroy()}catch(_){}hostPeer(code,0,true)}},3000);return}
-    if(e.type==='unavailable-id'&&tries<4){try{peer.destroy()}catch(_){}return hostPeer(genCode(),tries+1)}
-    if(!NET.on){netReset('No se ha podido crear la partida ('+(e.type||'error')+'). Inténtalo de nuevo.');renderOl()}})}
-// al volver a la app (por ejemplo, después de mandar el código por WhatsApp) la sala se vuelve a registrar
-function hostRevive(){if(!NET.on||!NET.host||!NET.peer)return;const p=NET.peer;if(p.destroyed){olStatus('Recuperando la sala…');hostPeer(NET.code,0,true)}else if(p.disconnected){olStatus('Recuperando la sala…');try{p.reconnect()}catch(_){hostPeer(NET.code,0,true)}}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){hostRevive();if(NET.on)wakeOn()}});
-setInterval(()=>{if(!document.hidden)hostRevive()},4000);
-async function olJoin(){const code=$('#olcode').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,5);$('#olcode').value=code;if(code.length<4)return olStatus('Escribe el código que te ha pasado tu amigo.',true);
-  olStatus('Conectando…');try{await loadPeer()}catch(_){return olStatus('No se ha podido cargar el sistema de conexión. Comprueba tu conexión a internet.',true)}
-  const peer=new Peer(peerOpts());NET.peer=peer;let done=false,n=0,to=null;const FAIL='No se encuentra la partida '+code+'. Pide a tu amigo que tenga el juego abierto en la sala, sin cambiar de app, y vuelve a pulsar Unirse.';
-  const tryConn=()=>{if(done||NET.peer!==peer)return;n++;olStatus(n>1?'Buscando la partida '+code+'… (intento '+n+' de 8)':'Conectando…');
-    const c=peer.connect('snxpir-'+code.toLowerCase(),{reliable:true});NET.hc=c;clearTimeout(to);to=setTimeout(()=>{if(done)return;try{c.close()}catch(_){}if(n<8)tryConn();else{done=true;netReset(FAIL);renderOl()}},9000);
-    c.on('open',()=>{if(done)return;done=true;clearTimeout(to);NET.on=true;NET.code=code;c.send(Object.assign({t:'hello'},meInfo()));olStatus('');wakeOn();renderOl()});
-    c.on('data',guestRecv);c.on('close',()=>{if(NET.on&&NET.hc===c){const r=NET.racing;netReset('El anfitrión ha cerrado la partida.');if(r)NET.racing=false;if(state==='menu')renderOl()}})};
-  peer.on('open',id=>{NET.myId=id;tryConn()});
-  peer.on('error',e=>{if(done)return;if(e.type==='peer-unavailable'){clearTimeout(to);if(n<8)setTimeout(tryConn,2500);else{done=true;netReset(FAIL);renderOl()}return}
-    if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){clearTimeout(to);done=true;netReset('No se puede llegar al servidor de conexión. Comprueba tu conexión a internet y vuelve a intentarlo.');renderOl();return}
-    clearTimeout(to);done=true;netReset('No se ha podido conectar ('+(e.type||'error')+').');renderOl()})}
+function netReset(msg){wakeOff();if(NET.on)netSend({t:'bye'});const cs=NET.cl||[];NET.cl=[];NET.hcl=null;clearInterval(NET.hb);setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(_){}}),150);NET.peer=null;NET.on=false;NET.host=false;NET.hc=null;NET.conns.clear();NET.players.clear();NET.phase='idle';NET.code='';if(NET.racing){NET.racing=false}if(msg!==undefined)olStatus(msg,!!msg)}
+async function olCreate(){olStatus('Creando la partida…');try{await loadNet()}catch(_){return olStatus('No se ha podido cargar el sistema de conexión. Comprueba tu conexión a internet.',true)}
+  netReset();const code=genCode(),T=TOP(code),me='h'+rid(7);NET.myId=me;NET.code=code;NET.host=true;NET.seen=new Map();let ok=false;
+  NET.cl=BROKERS().map((url,k)=>{const c=mqConn(url);
+    c.on('connect',()=>{c.subscribe(T+'/h');if(!ok){ok=true;NET.on=true;NET.players.set(me,Object.assign(meInfo(),{host:true}));olStatus('');wakeOn();renderOl()}});
+    c.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(_){return}if(!m||typeof m.f!=='string'||!m.d||!NET.host)return;const f=m.f.slice(0,16);
+      NET.conns.set(f,{open:true,k,send:d=>{try{c.publish(T+'/g/'+f,JSON.stringify(d))}catch(_){}}});NET.seen.set(f,Date.now());
+      if(m.d.t==='bye')return netDrop(f);if(m.d.t==='ping')return;hostRecv(f,m.d)});
+    return c});
+  // latido: avisa a los invitados de que la sala sigue y despide a quien lleva mucho sin dar señales
+  NET.hb=setInterval(()=>{if(!NET.on||!NET.host)return;netSend({t:'hb'});const n=Date.now();for(const[f,t]of NET.seen)if(n-t>45000){NET.seen.delete(f);netDrop(f)}},3000);
+  setTimeout(()=>{if(NET.host&&!ok){netReset('No se puede llegar al servidor de conexión. Comprueba tu conexión a internet y vuelve a intentarlo.');renderOl()}},15000)}
+// al volver a la app los clientes se reconectan solos; esto lo acelera
+function hostRevive(){for(const c of NET.cl||[])if(!c.connected&&!c.disconnecting)try{c.reconnect()}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.on){hostRevive();wakeOn()}});
+async function olJoin(){const code=$('#olcode').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,5);$('#olcode').value=code;if(code.length<5)return olStatus('Escribe el código de 5 letras que te ha pasado tu amigo.',true);
+  olStatus('Conectando…');try{await loadNet()}catch(_){return olStatus('No se ha podido cargar el sistema de conexión. Comprueba tu conexión a internet.',true)}
+  netReset();const T=TOP(code),me='g'+rid(7);NET.myId=me;let done=false,n=0,any=false;
+  const FAIL='No se encuentra la partida '+code+'. Comprueba el código y pide a tu amigo que tenga el juego abierto en la sala.';
+  const cls=BROKERS().map((url,k)=>{const c=mqConn(url);
+    c.on('connect',()=>{any=true;c.subscribe(T+'/g/'+me,()=>{if(!done)c.publish(T+'/h',JSON.stringify({f:me,d:Object.assign({t:'hello'},meInfo())}))})});
+    c.on('message',(tp,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(_){return}if(!d||typeof d!=='object')return;
+      if(!done){done=true;clearInterval(iv);NET.hcl=c;NET.cl=[c];cls.forEach(o=>{if(o!==c)try{o.end(true)}catch(_){}});NET.on=true;NET.code=code;NET.lastH=Date.now();
+        NET.hc={open:true,send:m=>{try{c.publish(T+'/h',JSON.stringify({f:me,d:m}))}catch(_){}}};NET.hc.send(Object.assign({t:'hello'},meInfo()));olStatus('');wakeOn();
+        NET.hb=setInterval(()=>{if(!NET.on)return;NET.hc.send({t:'ping'});if(Date.now()-NET.lastH>45000){const r=NET.racing;netReset('Se ha perdido la conexión con el anfitrión.');if(r)NET.racing=false;if(state==='menu')renderOl()}},3000)}
+      if(NET.hcl!==c)return;NET.lastH=Date.now();if(d.t==='hb')return;if(d.t==='bye'){const r=NET.racing;netReset('El anfitrión ha cerrado la partida.');if(r)NET.racing=false;if(state==='menu')renderOl();return}guestRecv(d)});
+    return c});
+  NET.cl=cls;
+  const iv=setInterval(()=>{if(done){clearInterval(iv);return}n++;
+    if(n>40){clearInterval(iv);done=true;netReset(any?FAIL:'No se puede llegar al servidor de conexión. Comprueba tu conexión a internet y vuelve a intentarlo.');renderOl();return}
+    olStatus(any?'Buscando la partida '+code+'…':'Conectando al servidor…');
+    for(const c of cls)if(c.connected)c.publish(T+'/h',JSON.stringify({f:me,d:Object.assign({t:'hello'},meInfo())}))},2000)}
 function netSend(m){if(!NET.on)return;if(NET.host){m.id=m.id||NET.myId;for(const c of NET.conns.values())if(c.open)try{c.send(m)}catch(_){}}else if(NET.hc&&NET.hc.open)try{NET.hc.send(m)}catch(_){}}
 function hostBcastLobby(){netSend({t:'lobby',players:[...NET.players.entries()].map(([id,p])=>[id,{name:p.name,ch:p.ch,sp:p.sp,lk:p.lk||null,host:!!p.host}]),course:NET.course,ex:NET.ex,phase:NET.phase});renderOl()}
 function hostRecv(from,d){if(!d||typeof d!=='object')return;const p=NET.players.get(from);
