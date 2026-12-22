@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1526">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -77,6 +77,9 @@ body.touch #rank{bottom:96px}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 58%,rgba(6,12,30,.42) 100%)}
 #spd{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 52%,transparent 0 2.6deg,rgba(255,255,255,.2) 2.6deg 2.9deg);-webkit-mask:radial-gradient(ellipse at 50% 52%,transparent 34%,#000 80%);mask:radial-gradient(ellipse at 50% 52%,transparent 34%,#000 80%)}
 #mapb{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:14px;display:none}
+html,body,button,a,.sb,.ov{touch-action:manipulation}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}
+#stk{display:none;position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:6;background:var(--y);color:#141414;border:0;border-radius:999px;padding:14px 26px;font:800 24px/1 "Barlow Condensed";box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:auto}#stk.on{display:block;animation:stkIn .4s cubic-bezier(.2,1.8,.4,1) both}@keyframes stkIn{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+#pz .row2{display:flex;gap:10px}#pz .row2 .go{flex:1;font-size:20px;white-space:nowrap;padding-left:8px;padding-right:8px}#pz .pzsm{display:grid;grid-template-columns:1fr 1fr;gap:14px}#pz .pzsm .ss{flex-wrap:nowrap}#pz .pzsm .sb{min-width:0;flex:1}
 #tc{display:none;position:absolute;inset:auto 0 16px 0;justify-content:space-between;padding:0 14px;pointer-events:none}
 #tc .g{display:flex;gap:10px;pointer-events:auto}
 #tc button{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(11,21,38,.55);color:#fff;font-size:22px;touch-action:none}
@@ -104,6 +107,7 @@ body.touch #mute{bottom:auto;top:234px}
   <div id="pop"><div class="t cond"></div><div class="p cond"></div></div>
   <div id="cd" class="cond"></div>
   <div id="msg"></div>
+  <button id="stk">↺ Volver a la pista</button>
   <div id="keys"></div>
   <div id="nav" aria-live="polite"><svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><path id="nava" d="M20 3 L34 35 L20 27 L6 35Z" fill="#f6c400" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/></svg><span id="navt"></span></div>
   <button id="mapb">Mapa · cambiar punto</button>
@@ -235,7 +239,7 @@ body.touch.ctl-joy #joy{display:block}
 #joy .base{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:radial-gradient(rgba(11,21,38,.25),rgba(11,21,38,.5));border:2px solid rgba(255,255,255,.5)}
 #joy .knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 3px 10px rgba(0,0,0,.35)}
 #tc .gud{display:flex;gap:10px}#tc .gr{margin-left:auto}
-body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #tc .ga{display:none}
+body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tap #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #tc .ga{display:none}
 #tapz{position:absolute;inset:0;pointer-events:auto;touch-action:none;display:none}body.touch.ctl-tap #tapz{display:flex;justify-content:space-between;align-items:center;padding:30vh 5vw 0}
 #tapz span{font-size:46px;color:rgba(255,255,255,.22);text-shadow:0 2px 8px rgba(0,0,0,.25);transition:color .1s}#tapz span.on{color:rgba(255,255,255,.6)}
 /* aviso para girar el móvil */
@@ -268,7 +272,7 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #t
   body.touch #mute{top:158px;bottom:auto;right:max(8px,env(safe-area-inset-right));padding:5px 12px;min-height:34px;font-size:13px}
   #pzb{top:158px;right:max(8px,env(safe-area-inset-right));width:44px;height:44px}
   #joy .base{width:116px;height:116px;margin:-58px 0 0 -58px}#joy .knob{width:54px;height:54px;margin:-27px 0 0 -27px}
-  #pz .card{margin:0 auto}#pz .go{margin-top:8px}#pzmus{flex-wrap:nowrap}#pzmus .sb{font-size:14px;padding:6px 8px;min-height:38px}#pzmn{margin-top:6px}
+  #pz .card{margin:0 auto}#pz .go{margin-top:8px}#pz .row2 .go{font-size:17px}#pzt{font-size:40px!important}#pzmn{display:none}#pz .pzsm .sb{font-size:16px;padding:6px 8px;min-height:38px}#pzn{font-size:11px;line-height:1.3;margin-top:6px}#pzmus{flex-wrap:nowrap}#pzmus .sb{font-size:14px;padding:6px 8px;min-height:38px}#pzmn{margin-top:6px}
   #shop .card.shc{gap:12px;padding:10px 14px;max-width:none}.shl{gap:4px}.shl h1{font-size:30px!important}.cash{font-size:22px}#shopc{max-height:calc(var(--app-h,100vh) - 170px);aspect-ratio:auto;flex:1;min-height:0}.shl .go{margin-top:4px}
   #shlist{max-height:calc(var(--app-h,100vh) - 150px)}.sw{width:38px;height:38px}.it{padding:6px 10px}.it h3{font-size:18px}#shn{display:none}.shopb{padding:4px 10px;min-height:40px;font-size:11px}.shopb b{font-size:16px}
   #ol .card{margin:0 auto}#ol .go{margin-top:8px;min-height:44px;padding:8px;font-size:20px}.olcode{font-size:34px}#ol .sub{display:none}.chs{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.chs button{min-height:40px;padding:4px 0;font-size:11px}.chs i{width:22px;height:22px}
@@ -347,12 +351,13 @@ body.ctl-joy #tc .ga,body.ctl-joy #tc .gud,body.ctl-tilt #tc .ga,body.ctl-tap #t
       <h1 class="cond" id="pzt" style="font-size:clamp(40px,7vw,60px);margin:0">Pausa</h1>
       <p class="sub" id="pzs"></p>
       <button class="go" id="pzr">Reanudar</button>
+      <div class="row2"><button class="go alt" id="pzre">Reiniciar</button><button class="go alt" id="pzv">Volver a la pista</button></div>
       <button class="go alt" id="pzm">Volver al menú</button>
-      <h2>Música</h2><div class="ss" id="pzmus"><button class="sb" data-mu="rock">Rock</button><button class="sb" data-mu="off">Apagada</button></div>
-      <p class="note" id="pzmn"></p>
     </div>
     <div class="mcol">
-      <h2>Sonido</h2><div class="ss" id="pzsnd"><button class="sb" data-snd="1">Activado</button><button class="sb" data-snd="0">Desactivado</button></div>
+      <div class="pzsm"><div><h2>Sonido</h2><div class="ss" id="pzsnd"><button class="sb" data-snd="1">Sí</button><button class="sb" data-snd="0">No</button></div></div>
+      <div><h2>Música</h2><div class="ss" id="pzmus"><button class="sb" data-mu="rock">Sí</button><button class="sb" data-mu="off">No</button></div></div></div>
+      <p class="note" id="pzmn"></p>
       <div id="pzc"><h2>Controles</h2><div class="ss" id="pzctl"><button class="sb" data-c="joy">Joystick</button><button class="sb" data-c="arr">Flechas</button><button class="sb" data-c="tilt">Inclinación</button><button class="sb" data-c="tap">Toque</button></div>
         <p class="note" id="pzn"></p></div>
       <p class="keys2" id="pzk"></p>
@@ -1029,13 +1034,13 @@ function fx(dt){for(let i=0;i<SPN;i++){if(spL[i]<=0)continue;spL[i]-=dt*1.4;spV[
   spG.attributes.position.needsUpdate=true;spG.attributes.life.needsUpdate=true}
 /* confeti de colores al clavar un truco */
 const CFN=500,cfP=new Float32Array(CFN*3),cfV=new Float32Array(CFN*3),cfL=new Float32Array(CFN),cfC=new Float32Array(CFN*3),cfG=new THREE.BufferGeometry();let cfI=0;
-cfG.setAttribute('position',new THREE.BufferAttribute(cfP,3));cfG.setAttribute('life',new THREE.BufferAttribute(cfL,1));cfG.setAttribute('col',new THREE.BufferAttribute(cfC,3));
+for(let i=0;i<CFN;i++)cfP[i*3+1]=-1e6;cfG.setAttribute('position',new THREE.BufferAttribute(cfP,3));cfG.setAttribute('life',new THREE.BufferAttribute(cfL,1));cfG.setAttribute('col',new THREE.BufferAttribute(cfC,3));
 const confM=new THREE.Points(cfG,new THREE.ShaderMaterial({transparent:true,depthWrite:false,
-  vertexShader:'attribute float life;attribute vec3 col;varying float vL;varying vec3 vC;void main(){vL=life;vC=col;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(90./max(1.,-mv.z),1.5,9.);gl_Position=projectionMatrix*mv;}',
+  vertexShader:'attribute float life;attribute vec3 col;varying float vL;varying vec3 vC;void main(){vL=life;vC=col;if(life<=0.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(90./max(1.,-mv.z),1.5,9.);gl_Position=projectionMatrix*mv;}',
   fragmentShader:'varying float vL;varying vec3 vC;void main(){vec2 q=gl_PointCoord-.5;if(abs(q.x)>.42||abs(q.y)>.22||vL<=0.)discard;gl_FragColor=vec4(vC,min(1.,vL*2.));}'}));confM.frustumCulled=false;scene.add(confM);
 const CFC=[0xff3fa4,0xf6c400,0x2fbf62,0x18c7c0,0x1e5bd5,0xd52b1e,0xffffff].map(c=>new THREE.Color(c));
 function confetti(x,y,z,n){for(let k=0;k<n;k++){const i=cfI++%CFN,c=CFC[k%CFC.length];cfP[i*3]=x;cfP[i*3+1]=y;cfP[i*3+2]=z;const a=Math.random()*TAU,sp=2+Math.random()*7;cfV[i*3]=Math.cos(a)*sp+P.vx*.4;cfV[i*3+1]=3+Math.random()*7;cfV[i*3+2]=Math.sin(a)*sp+P.vz*.4;cfL[i]=1+Math.random()*.6;cfC[i*3]=c.r;cfC[i*3+1]=c.g;cfC[i*3+2]=c.b}cfG.attributes.col.needsUpdate=true}
-function cfx(dt){for(let i=0;i<CFN;i++){if(cfL[i]<=0)continue;cfL[i]-=dt*.8;cfV[i*3+1]-=6*dt;const d=Math.exp(-1.6*dt);cfV[i*3]*=d;cfV[i*3+2]*=d;cfP[i*3]+=cfV[i*3]*dt;cfP[i*3+1]+=cfV[i*3+1]*dt;cfP[i*3+2]+=cfV[i*3+2]*dt}
+function cfx(dt){for(let i=0;i<CFN;i++){if(cfL[i]<=0)continue;cfL[i]-=dt*.8;if(cfL[i]<=0){cfL[i]=0;cfP[i*3+1]=-1e6;continue}cfV[i*3+1]-=6*dt;const d=Math.exp(-1.6*dt);cfV[i*3]*=d;cfV[i*3+2]*=d;cfP[i*3]+=cfV[i*3]*dt;cfP[i*3+1]+=cfV[i*3+1]*dt;cfP[i*3+2]+=cfV[i*3+2]*dt}
   cfG.attributes.position.needsUpdate=true;cfG.attributes.life.needsUpdate=true}
 /* estela de colores detrás de la tabla o los esquís */
 const RBN=40,rbP=new Float32Array(RBN*2*3),rbC=new Float32Array(RBN*2*4),rbG=new THREE.BufferGeometry(),RB=[];
@@ -1313,7 +1318,7 @@ function upHeli(dt){const h=HELI;if(!h)return;h.t+=dt;const k=Math.min(1,h.t/HD[
     else if(h.ph===5){HELI=null;startRun();HELI=h;heliM.visible=true;heliSound(true);PL.root.visible=true}
     else if(h.ph===6){HELI=null;heliM.visible=false;heliSound(false)}}}
 function startRun(){initAudio();goLandscape();if(TOUCH&&CTL==='tilt')tiltOn();$('#pz').classList.remove('on');tilt0=null;jEnd();$('#spd').style.opacity=0;$('#menu').classList.remove('on');$('#res').classList.remove('on');$('#hud').style.display='block';
-  reset();state='count';cdT=3.2;$('#hz').textContent=COURSE.name+' · '+SPORTS.find(s=>s.id===sport).n;
+  reset();state='count';cdT=3.2;$('#stk').classList.remove('on');cfL.fill(0);RB.length=0;$('#hz').textContent=COURSE.name+' · '+SPORTS.find(s=>s.id===sport).n;
   $('#hgl').textContent=COURSE.kind==='free'||gtype==='libre'&&sport!=='para'?'Recorrido':sport==='para'?'Aros':gtype==='carrera'?'Posición':'Banderillas';$('#nav').style.display=COURSE.path?'flex':'none';$('#mapb').style.display=COURSE.kind==='free'?'block':'none';
   $('#keys').textContent=(sport==='para'?'A/D o ←/→ virar · W o ↑ subir (gastas velocidad) · S o ↓ picar (ganas velocidad) · sube en las térmicas y en las laderas que dan al viento':'A/D girar · W agacharse · S frenar · mantén Espacio para cargar el salto y suelta · Shift o B turbo (se llena con trucos; lleno y en el aire: supertruco) · cae sobre los railes para grind · en el aire: A/D giros, W/S mortales, Espacio grab')+' · R reiniciar'+(COURSE.kind==='free'?' · M mapa':'')+' · P o Esc pausa';
   updCam(0,true)}
@@ -1392,6 +1397,12 @@ function track(){const p=COURSE.path;if(!p)return;let bi=P.ci,bd=1e9;const lo=Ma
   if(bd>250*250)for(let i=0;i<p.length;i+=3){const d=(p[i].x-P.x)**2+(p[i].z-P.z)**2;if(d<bd){bd=d;bi=i}}
   P.ci=bi;const A=p[Math.min(bi,p.length-2)];P.lat=(P.x-A.x)*A.dz-(P.z-A.z)*A.dx;P.off=Math.abs(P.lat);
   if(GR){const q=gq(P.x,P.z);if(q){P.out=q.d-GR.hw;P.tx=q.cx;P.tz=q.cz}else{P.out=P.off-GR.hw;P.tx=A.x;P.tz=A.z}}else P.out=-1}
+// te deja en el centro de la pista, un poco más abajo, mirando hacia la bajada
+function backToTrack(){if(!P||sport==='para'||!COURSE)return;let x,z,yaw;
+  if(COURSE.path){const p=COURSE.path,i=Math.min((P.ci||0)+3,p.length-2),a=p[i];x=a.x;z=a.z;yaw=Math.atan2(a.dx,a.dz);P.ci=i}
+  else{const e=4,gx=H(P.x+e,P.z)-H(P.x-e,P.z),gz=H(P.x,P.z+e)-H(P.x,P.z-e);x=P.x-gx*1.5;z=P.z-gz*1.5;yaw=Math.atan2(-gx,-gz)}
+  P.x=x;P.z=z;P.y=H(x,z);P.yaw=yaw;P.vx=Math.sin(yaw)*9;P.vz=Math.cos(yaw)*9;P.vy=0;P.ground=true;P.air=0;P.spin=P.flip=0;P.crash=0;P.sup=null;P.grind=null;P.jumped=false;stuckT=0;camA=yaw;
+  $('#stk').classList.remove('on');updCam(.05,true);msg('De vuelta a la pista',1.2)}
 function upSki(dt){
   if(P.grind){upGrind(dt);return}
   const sa=Math.max(-1,Math.min(1,(key.l?1:0)-(key.r?1:0)+key.ax)),steer=P.crash>0?0:P.ground?sa:Math.abs(sa)>.45?Math.sign(sa):0,U=key.u&&P.crash<=0,D=key.d&&P.crash<=0;if(P.crash>0)P.crash-=dt;
@@ -1432,7 +1443,7 @@ function upSki(dt){
   for(const g of GATES){if(g.res!==null)continue;const a=(ox-g.x)*g.dx+(oz-g.z)*g.dz,b=(P.x-g.x)*g.dx+(P.z-g.z)*g.dz;
     if(a<0&&b>=0){const lat=Math.abs((P.x-g.x)*g.dz-(P.z-g.z)*g.dx);if(lat>90)continue;g.res=lat<g.w/2;if(g.res){score+=100;g.mats.forEach(m=>m.color.set(0x2fbf62))}else{PEN+=5;msg(gtype==='crono'?'Banderilla fallada: +5 s':'Control fallado: +5 s');g.mats.forEach(m=>m.color.set(0x555555))}}}
   DIST+=Math.hypot(P.x-ox,P.z-oz);
-  s=Math.hypot(P.vx,P.vz);if(P.ground&&s<1.5){stuckT+=dt;if(stuckT>3&&msgT<=0)msg('Pulsa W para impulsarte o R para reiniciar')}else stuckT=0;
+  s=Math.hypot(P.vx,P.vz);if(P.ground&&s<1.5&&P.crash<=0){stuckT+=dt;if(stuckT>2.5){$('#stk').classList.add('on');if(!TOUCH&&msgT<=0)msg('Pulsa W para impulsarte o R para reiniciar')}}else{stuckT=0;if(s>4)$('#stk').classList.remove('on')}
   PL.root.position.set(P.x,P.y,P.z);PL.yawG.rotation.y=P.yaw+P.spin;
   if(P.ground){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw),sl=gx*fx+gz*fz;P.bank+=((P.crash>0?1.35:-steer*.42*Math.min(1,s/12))-P.bank)*(1-Math.exp(-8*dt));PL.slope.rotation.set(Math.atan(-sl),0,P.bank);PL.tilt.rotation.set(0,0,0)}
   else{P.bank*=.9;PL.slope.rotation.x*=.9;PL.slope.rotation.z*=.9;PL.tilt.rotation.set(P.flip,0,P.bank*.5)}
@@ -1715,12 +1726,15 @@ function resumeGame(){if(state!=='paused')return;if(NET.racing&&PZprev==='play')
 function renderPause(){$('#pzs').textContent=COURSE?(COURSE.kind==='free'?COURSE.name:COURSE.name+' → '+COURSE.dest)+' · '+fmt(T+PEN):'';
   document.querySelectorAll('#pzsnd [data-snd]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.snd==='1')!==muted)));
   document.querySelectorAll('#pzmus [data-mu]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mu===MUS)));
-  $('#pzmn').textContent=MUS==='rock'?'Rock instrumental compuesto para el juego.':'';
+  $('#pzmn').textContent=MUS==='rock'?'Música rock compuesta para el juego.':'';$('#pzre').hidden=!!NET.racing;$('#pzv').hidden=sport==='para'||PZprev!=='play';
   $('#pzc').hidden=!TOUCH;document.querySelectorAll('#pzctl [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===CTL)));
-  $('#pzn').textContent=(CTL==='joy'?'Joystick a la izquierda: gira de lado a lado, empuja arriba para agacharte y abajo para frenar.':CTL==='arr'?'Flechas para girar a la izquierda; agacharse, frenar, turbo y salto a la derecha.':CTL==='tap'?'Toca la mitad izquierda de la pantalla para girar a la izquierda y la derecha para girar a la derecha.':(tiltMsg||'Inclina el móvil como un volante para girar. La posición en la que lo tengas al reanudar es el centro.'))+' En el aire, desliza el dedo hacia un lado para girar sobre ti mismo, o arriba y abajo para dar mortales.';
+  $('#pzn').textContent=(CTL==='joy'?'Joystick a la izquierda: gira de lado a lado, empuja arriba para agacharte y abajo para frenar.':CTL==='arr'?'Flechas para girar a la izquierda; agacharse, frenar, turbo y salto a la derecha.':CTL==='tap'?'Mantén el dedo en la mitad izquierda para girar a la izquierda y en la derecha para girar a la derecha. Sin tocar, vas agachado a toda velocidad; con los dos lados a la vez, frenas.':(tiltMsg||'Inclina el móvil como un volante para girar. La posición en la que lo tengas al reanudar es el centro.'))+' En el aire, desliza el dedo hacia un lado para girar sobre ti mismo, o arriba y abajo para dar mortales.';
   $('#pzk').textContent=TOUCH?'':'Teclado: A/D girar, W agacharse, S frenar, Espacio saltar, Shift turbo. P o Esc: pausa.'}
 $('#pzb').onclick=pauseGame;$('#pzr').onclick=()=>{resumeGame();musTick()};
-$('#pzm').textContent='Volver al menú';$('#pzm').onclick=()=>{$('#pz').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}showMenu()};
+$('#pzm').textContent='Volver al menú';$('#pzm').onclick=()=>{$('#pz').classList.remove('on');$('#stk').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}showMenu()};
+$('#pzre').onclick=()=>{$('#pz').classList.remove('on');try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}startRun()};
+$('#pzv').onclick=()=>{resumeGame();backToTrack();musTick()};
+$('#stk').onclick=e=>{e.stopPropagation();backToTrack()};$('#stk').addEventListener('pointerdown',e=>e.stopPropagation());
 $('#pzsnd').onclick=e=>{const b=e.target.closest('[data-snd]');if(!b)return;muted=b.dataset.snd==='0';$('#mute').textContent='Sonido: '+(muted?'no':'sí');renderPause()};
 $('#pzmus').onclick=e=>{const b=e.target.closest('[data-mu]');if(!b)return;MUS=b.dataset.mu;try{localStorage.setItem('pirineo-mus',MUS)}catch(_){}renderPause()};
 $('#pzctl').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCtl(b.dataset.c)};
@@ -1855,7 +1869,7 @@ function onTilt(e){if(CTL!=='tilt')return;const g=e.accelerationIncludingGravity
   let v=(sx-tilt0)/4.2;v=Math.abs(v)<.07?0:v-Math.sign(v)*.07;key.ax+=(Math.max(-1,Math.min(1,v))-key.ax)*.45}
 // toque: la mitad izquierda de la pantalla gira a la izquierda y la derecha, a la derecha
 const TZ=$('#tapz'),TP=new Map();
-function tapUpd(){const[a,b]=TZ.children;if(CTL!=='tap'){a.classList.remove('on');b.classList.remove('on');return}let l=0,r=0;const w=innerWidth;for(const x of TP.values()){if(x<w/2)l=1;else r=1}key.l=l&&!r?1:0;key.r=r&&!l?1:0;a.classList.toggle('on',!!l);b.classList.toggle('on',!!r)}
+function tapUpd(){const[a,b]=TZ.children;if(CTL!=='tap'){a.classList.remove('on');b.classList.remove('on');return}let l=0,r=0;const w=innerWidth;for(const x of TP.values()){if(x<w/2)l=1;else r=1}key.l=l&&!r?1:0;key.r=r&&!l?1:0;key.u=!l&&!r?1:0;key.d=l&&r?1:0;a.classList.toggle('on',!!l);b.classList.toggle('on',!!r)}
 TZ.addEventListener('pointerdown',e=>{e.preventDefault();TP.set(e.pointerId,e.clientX);try{TZ.setPointerCapture(e.pointerId)}catch(_){}tapUpd()});
 TZ.addEventListener('pointermove',e=>{if(TP.has(e.pointerId)){TP.set(e.pointerId,e.clientX);tapUpd()}});
 const tapEnd=e=>{if(TP.delete(e.pointerId))tapUpd()};TZ.addEventListener('pointerup',tapEnd);TZ.addEventListener('pointercancel',tapEnd);
@@ -1876,6 +1890,9 @@ function jEnd(e){if(e&&e.pointerId!==jid)return;jid=null;key.ax=0;if(CTL==='joy'
 JZ.addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();jid=e.pointerId;try{JZ.setPointerCapture(jid)}catch(_){}const r=JZ.getBoundingClientRect();jx=e.clientX-r.left;jy=e.clientY-r.top;JB.style.left=jx+'px';JB.style.top=jy+'px';jMove(e)});
 JZ.addEventListener('pointermove',jMove);JZ.addEventListener('pointerup',jEnd);JZ.addEventListener('pointercancel',jEnd);addEventListener('resize',()=>{if(jid===null)jHome()});
 setCtl(CTL);
+// sin zoom en el iPhone: ni con dos toques ni pellizcando
+['gesturestart','gesturechange','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+{let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lastT<350&&!(t.closest&&t.closest('input,textarea,select')))e.preventDefault();lastT=n},{passive:false})}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.querySelectorAll('#tc button').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='j'){key.j=1;key.jh=1}else key[k]=1;b.setPointerCapture(e.pointerId)});
@@ -1888,7 +1905,7 @@ function loop(){
   if(state==='loading'||!RG){ren.render(scene,cam);return}
   if(PORTRAIT()&&(state==='play'||state==='count'||state==='heli')){for(const k in key)key[k]=0;return}
   if(state==='count'){cdT-=dt;const n=Math.ceil(cdT-.2),t=cdT>.2&&n>0?String(n):'¡YA!';if($('#cd').textContent!==t){const e=$('#cd');e.textContent=t;e.style.setProperty('--cdc',{3:'#fff',2:'#ffe36a',1:'#ff8a2a'}[t]||'#2fbf62');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');sfx(t==='¡YA!'?'go':'beep')}if(cdT<=-.6){state='play';$('#cd').textContent='';$('#cd').classList.remove('bump')}else if(cdT<=0&&state==='count'){state='play';setTimeout(()=>{if($('#cd').textContent==='¡YA!')$('#cd').textContent=''},600)}updCam(dt,false)}
-  else if(state==='play'){T+=dt;sport==='para'?upPara(dt):upSki(dt);if(COURSE.kind==='free'&&sport!=='para')snowEdge(dt);if(COURSE.path)track();RIV.forEach(r=>upRiv(r,dt));if(RIV.length&&sport!=='para')rivBump(dt);VMAX=Math.max(VMAX,sport==='para'?P.sp:Math.hypot(P.vx,P.vz));updCam(dt,false)}
+  else if(state==='play'){if(TOUCH&&CTL==='tap')tapUpd();T+=dt;sport==='para'?upPara(dt):upSki(dt);if(COURSE.kind==='free'&&sport!=='para')snowEdge(dt);if(COURSE.path)track();RIV.forEach(r=>upRiv(r,dt));if(RIV.length&&sport!=='para')rivBump(dt);VMAX=Math.max(VMAX,sport==='para'?P.sp:Math.hypot(P.vx,P.vz));updCam(dt,false)}
   else if(state==='fin'){if(sport!=='para'){key.d=1;key.u=key.l=key.r=key.b=0;upSki(dt)}RIV.forEach(r=>upRiv(r,dt));updCam(dt,false)}
   else if(state==='heli'){upHeli(dt)}
   else if(state==='result'||state==='pause'){updCam(dt,false)}
