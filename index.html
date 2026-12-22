@@ -1752,7 +1752,7 @@ if(!STANDALONE&&/iPhone|iPad|iPod/.test(navigator.userAgent)||(!STANDALONE&&navi
 /* ---------- pausa ---------- */
 const PAUSABLE=['play','count','heli'];let PZprev=null,PZt=0;
 function pauseGame(){if(!PAUSABLE.includes(state))return;PZprev=state;PZt=performance.now();state='paused';for(const k in key)key[k]=0;jEnd();renderPause();$('#pz').classList.add('on');try{AC&&AC.state==='running'&&AC.suspend()}catch(_){}}
-function resumeGame(){if(state!=='paused')return;if(NET.racing&&PZprev==='play')T+=(performance.now()-PZt)/1000;if(CTL==='tilt')tiltOn();tilt0=null;$('#pz').classList.remove('on');for(const k in key)key[k]=0;state=PZprev||'play';clock.getDelta();try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}}
+function resumeGame(){if(state!=='paused')return;if(NET.racing&&PZprev==='play'&&!NET.at)T+=(performance.now()-PZt)/1000;if(CTL==='tilt')tiltOn();tilt0=null;$('#pz').classList.remove('on');for(const k in key)key[k]=0;state=PZprev||'play';clock.getDelta();try{AC&&AC.state==='suspended'&&AC.resume()}catch(_){}}
 function renderPause(){$('#pzs').textContent=COURSE?(COURSE.kind==='free'?COURSE.name:COURSE.name+' → '+COURSE.dest)+' · '+fmt(T+PEN):'';
   document.querySelectorAll('#pzsnd [data-snd]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.snd==='1')!==muted)));
   document.querySelectorAll('#pzmus [data-mu]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mu===MUS)));
@@ -1803,14 +1803,14 @@ function renderOl(){$('#olname').value=olNick;
     sel.value=NET.course;document.querySelectorAll('#olex [data-x]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.x===NET.ex)));$('#olstart').disabled=NET.phase==='loading'}
   $('#olG').textContent=NET.host?(NET.players.size<2?'Puedes empezar solo o esperar a que se unan tus amigos.':''):'Bajada: '+courseName(NET.course)+' · '+(NET.ex===1?'relieve real':'relieve extremo')+'. Esperando a que el anfitrión empiece la carrera…'}
 function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
-function netReset(msg){wakeOff();if(NET.on)netSend({t:'bye'});const cs=NET.cl||[];NET.cl=[];NET.hcl=null;clearInterval(NET.hb);setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(_){}}),150);NET.peer=null;NET.on=false;NET.host=false;NET.hc=null;NET.conns.clear();NET.players.clear();NET.phase='idle';NET.code='';if(NET.racing){NET.racing=false}if(msg!==undefined)olStatus(msg,!!msg)}
+function netReset(msg){NET.at=0;NET.off=0;wakeOff();if(NET.on)netSend({t:'bye'});const cs=NET.cl||[];NET.cl=[];NET.hcl=null;clearInterval(NET.hb);setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(_){}}),150);NET.peer=null;NET.on=false;NET.host=false;NET.hc=null;NET.conns.clear();NET.players.clear();NET.phase='idle';NET.code='';if(NET.racing){NET.racing=false}if(msg!==undefined)olStatus(msg,!!msg)}
 async function olCreate(){olStatus('Creando la partida…');try{await loadNet()}catch(_){return olStatus('No se ha podido cargar el sistema de conexión. Comprueba tu conexión a internet.',true)}
   netReset();const code=genCode(),T=TOP(code),me='h'+rid(7);NET.myId=me;NET.code=code;NET.host=true;NET.seen=new Map();let ok=false;
   NET.cl=BROKERS().map((url,k)=>{const c=mqConn(url);
     c.on('connect',()=>{c.subscribe(T+'/h');if(!ok){ok=true;NET.on=true;NET.players.set(me,Object.assign(meInfo(),{host:true}));olStatus('');wakeOn();renderOl()}});
     c.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(_){return}if(!m||typeof m.f!=='string'||!m.d||!NET.host)return;const f=m.f.slice(0,16);
       NET.conns.set(f,{open:true,k,send:d=>{try{c.publish(T+'/g/'+f,JSON.stringify(d))}catch(_){}}});NET.seen.set(f,Date.now());
-      if(m.d.t==='bye')return netDrop(f);if(m.d.t==='ping')return;hostRecv(f,m.d)});
+      if(m.d.t==='bye')return netDrop(f);if(m.d.t==='ping')return;if(m.d.t==='tq'){if(typeof m.d.c==='number')NET.conns.get(f).send({t:'ta',c:m.d.c,h:Date.now()});return}hostRecv(f,m.d)});
     return c});
   // latido: avisa a los invitados de que la sala sigue y despide a quien lleva mucho sin dar señales
   NET.hb=setInterval(()=>{if(!NET.on||!NET.host)return;netSend({t:'hb'});const n=Date.now();for(const[f,t]of NET.seen)if(n-t>45000){NET.seen.delete(f);netDrop(f)}},3000);
@@ -1826,7 +1826,7 @@ async function olJoin(){const code=$('#olcode').value.replace(/[^A-Za-z0-9]/g,''
     c.on('connect',()=>{any=true;c.subscribe(T+'/g/'+me,()=>{if(!done)c.publish(T+'/h',JSON.stringify({f:me,d:Object.assign({t:'hello'},meInfo())}))})});
     c.on('message',(tp,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(_){return}if(!d||typeof d!=='object')return;
       if(!done){done=true;clearInterval(iv);NET.hcl=c;NET.cl=[c];cls.forEach(o=>{if(o!==c)try{o.end(true)}catch(_){}});NET.on=true;NET.code=code;NET.lastH=Date.now();
-        NET.hc={open:true,send:m=>{try{c.publish(T+'/h',JSON.stringify({f:me,d:m}))}catch(_){}}};NET.hc.send(Object.assign({t:'hello'},meInfo()));olStatus('');wakeOn();
+        NET.hc={open:true,send:m=>{try{c.publish(T+'/h',JSON.stringify({f:me,d:m}))}catch(_){}}};NET.hc.send(Object.assign({t:'hello'},meInfo()));olStatus('');wakeOn();clockSync();
         NET.hb=setInterval(()=>{if(!NET.on)return;NET.hc.send({t:'ping'});if(Date.now()-NET.lastH>45000){const r=NET.racing;netReset('Se ha perdido la conexión con el anfitrión.');if(r)NET.racing=false;if(state==='menu')renderOl()}},3000)}
       if(NET.hcl!==c)return;NET.lastH=Date.now();if(d.t==='hb')return;if(d.t==='bye'){const r=NET.racing;netReset('El anfitrión ha cerrado la partida.');if(r)NET.racing=false;if(state==='menu')renderOl();return}guestRecv(d)});
     return c});
@@ -1847,8 +1847,9 @@ function hostRecv(from,d){if(!d||typeof d!=='object')return;const p=NET.players.
 function guestRecv(d){if(!d||typeof d!=='object')return;
   if(d.t==='lobby'){const ids=new Set(d.players.map(e=>e[0]));for(const[id,p]of NET.players)if(!ids.has(id)){if(p.m&&p.m.parent)p.m.parent.remove(p.m);NET.players.delete(id)}
     for(const[id,info]of d.players)NET.players.set(id,Object.assign(NET.players.get(id)||{},info));NET.course=d.course;NET.ex=d.ex;NET.phase=d.phase;if($('#ol').classList.contains('on'))renderOl();return}
-  if(d.t==='start'){netStart(d);return}
-  if(d.t==='go'){netGo();return}
+  if(d.t==='start'){clockSync();netStart(d);return}
+  if(d.t==='go'){netGo(+d.at||0);return}
+  if(d.t==='ta'){clockAns(d);return}
   netRecv(d)}
 // mensajes de carrera, iguales para anfitrión e invitados
 function netRecv(d){const p=NET.players.get(d.id);if(!p||d.id===NET.myId)return;
@@ -1861,7 +1862,7 @@ function netDrop(id){if(!NET.players.has(id))return;const p=NET.players.get(id);
   for(const c of NET.conns.values())if(c.open)try{c.send({t:'out',id})}catch(_){}hostBcastLobby();if(NET.phase==='loading')hostCheckGo();if(state==='result'&&NET.racing)netResRows()}
 // el anfitrión empieza: todos cargan la bajada, avisan cuando la tienen lista y salen a la vez
 function hostStart(){if(!NET.host||NET.phase==='loading')return;NET.phase='loading';NET.ready=new Set();const m={t:'start',course:NET.course,ex:NET.ex,ids:[...NET.players.keys()]};netSend(m);hostBcastLobby();netStart(m)}
-function hostCheckGo(){if(!NET.host||NET.phase!=='loading')return;const need=[...NET.players.keys()];if(need.every(id=>NET.ready.has(id))){clearTimeout(NET.goTo);NET.phase='racing';netSend({t:'go'});hostBcastLobby();netGo()}}
+function hostCheckGo(){if(!NET.host||NET.phase!=='loading')return;const need=[...NET.players.keys()];if(need.every(id=>NET.ready.has(id))){clearTimeout(NET.goTo);hostGo()}}
 let netBusy=false;
 async function netStart(m){if(netBusy)return;netBusy=true;NET.paid=0;try{NET.course=m.course;NET.ex=m.ex;NET.phase='loading';
   for(const[id,p]of NET.players){p.fin=null;p.out=false;p.s=0;p.st=null;p.inRace=m.ids.includes(id);if(p.m&&p.m.parent)p.m.parent.remove(p.m);p.m=null}
@@ -1871,10 +1872,16 @@ async function netStart(m){if(netBusy)return;netBusy=true;NET.paid=0;try{NET.cou
   await build();mkPlayer();reset();
   for(const[id,p]of NET.players)if(id!==NET.myId&&p.inRace){p.m=mkRider(charOf(p.ch),p.name,p.sp,lkOf(p.lk));p.m.visible=false;world.add(p.m)}
   olStatus('Esperando a que carguen todos…');
-  if(NET.host){NET.ready.add(NET.myId);NET.goTo=setTimeout(()=>{if(NET.phase==='loading'){NET.phase='racing';netSend({t:'go'});hostBcastLobby();netGo()}},25000);hostCheckGo()}else netSend({t:'ready'})}
+  if(NET.host){NET.ready.add(NET.myId);NET.goTo=setTimeout(()=>{if(NET.phase==='loading')hostGo()},25000);hostCheckGo()}else netSend({t:'ready'})}
   finally{netBusy=false}}
-function netGo(){if(!NET.racing)return;olStatus('');$('#ol').classList.remove('on');startRun()}
-function netFinish(t){const me=NET.players.get(NET.myId);if(me)me.fin=t;netSend({t:'fin',time:t});hostRaceOver()}
+// reloj común de la carrera: el del anfitrión. Cada invitado calcula la diferencia con el suyo
+const netNow=()=>Date.now()+(NET.host?0:(NET.off||0));
+function clockSync(n=6){if(NET.host||!NET.on)return;NET.cs=[];for(let i=0;i<n;i++)setTimeout(()=>{if(NET.on&&NET.hc)NET.hc.send({t:'tq',c:Date.now()})},i*250)}
+function clockAns(d){const t1=Date.now(),rtt=t1-d.c;if(!(rtt>=0&&rtt<5000))return;(NET.cs=NET.cs||[]).push({rtt,off:d.h-(d.c+t1)/2});const b=NET.cs.reduce((a,x)=>x.rtt<a.rtt?x:a);NET.off=b.off}
+// todos salen a la vez: el anfitrión fija el momento de la salida en su reloj
+function hostGo(){NET.phase='racing';const at=Date.now()+3600;netSend({t:'go',at});hostBcastLobby();netGo(at)}
+function netGo(at){if(!NET.racing)return;NET.at=at||netNow()+3200;olStatus('');$('#ol').classList.remove('on');startRun();cdT=Math.max(0,(NET.at-netNow())/1000)}
+function netFinish(t){if(NET.at)t=Math.max(0,(netNow()-NET.at)/1000)+PEN;const me=NET.players.get(NET.myId);if(me)me.fin=t;netSend({t:'fin',time:t});hostRaceOver()}
 function netClearMeshes(){for(const p of NET.players.values()){if(p.m&&p.m.parent)p.m.parent.remove(p.m);p.m=null}}
 const netOthers=()=>[...NET.players.entries()].filter(([id,p])=>id!==NET.myId&&p.inRace).map(e=>e[1]);
 function netN(){return NET.racing?netOthers().length:0}
@@ -1966,8 +1973,8 @@ function loop(){
   requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.05);if(state==='play'&&P.sup)dt*=.62;tt+=dt;
   if(state==='loading'||!RG){ren.render(scene,cam);return}
   if(PORTRAIT()&&(state==='play'||state==='count'||state==='heli')){for(const k in key)key[k]=0;return}
-  if(state==='count'){cdT-=dt;const n=Math.ceil(cdT-.2),t=cdT>.2&&n>0?String(n):'¡YA!';if($('#cd').textContent!==t){const e=$('#cd');e.textContent=t;e.style.setProperty('--cdc',{3:'#fff',2:'#ffe36a',1:'#ff8a2a'}[t]||'#2fbf62');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');sfx(t==='¡YA!'?'go':'beep')}if(cdT<=-.6){state='play';$('#cd').textContent='';$('#cd').classList.remove('bump')}else if(cdT<=0&&state==='count'){state='play';setTimeout(()=>{if($('#cd').textContent==='¡YA!')$('#cd').textContent=''},600)}updCam(dt,false)}
-  else if(state==='play'){if(TOUCH&&CTL==='tap')tapUpd();T+=dt;sport==='para'?upPara(dt):upSki(dt);if(COURSE.kind==='free'&&sport!=='para')snowEdge(dt);if(COURSE.path)track();RIV.forEach(r=>upRiv(r,dt));if(RIV.length&&sport!=='para')rivBump(dt);VMAX=Math.max(VMAX,sport==='para'?P.sp:Math.hypot(P.vx,P.vz));updCam(dt,false)}
+  if(state==='count'){if(NET.racing&&NET.at)cdT=(NET.at-netNow())/1000;else cdT-=dt;const n=Math.min(3,Math.ceil(cdT-.2)),t=cdT>.2&&n>0?String(n):'¡YA!';if($('#cd').textContent!==t){const e=$('#cd');e.textContent=t;e.style.setProperty('--cdc',{3:'#fff',2:'#ffe36a',1:'#ff8a2a'}[t]||'#2fbf62');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');sfx(t==='¡YA!'?'go':'beep')}if(cdT<=-.6){state='play';$('#cd').textContent='';$('#cd').classList.remove('bump')}else if(cdT<=0&&state==='count'){state='play';setTimeout(()=>{if($('#cd').textContent==='¡YA!')$('#cd').textContent=''},600)}updCam(dt,false)}
+  else if(state==='play'){if(TOUCH&&CTL==='tap')tapUpd();if(NET.racing&&NET.at)T=Math.max(0,(netNow()-NET.at)/1000);else T+=dt;sport==='para'?upPara(dt):upSki(dt);if(COURSE.kind==='free'&&sport!=='para')snowEdge(dt);if(COURSE.path)track();RIV.forEach(r=>upRiv(r,dt));if(RIV.length&&sport!=='para')rivBump(dt);VMAX=Math.max(VMAX,sport==='para'?P.sp:Math.hypot(P.vx,P.vz));updCam(dt,false)}
   else if(state==='fin'){if(sport!=='para'){key.d=1;key.u=key.l=key.r=key.b=0;upSki(dt)}RIV.forEach(r=>upRiv(r,dt));updCam(dt,false)}
   else if(state==='heli'){upHeli(dt)}
   else if(state==='result'||state==='pause'){updCam(dt,false)}
